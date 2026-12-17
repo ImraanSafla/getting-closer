@@ -362,8 +362,10 @@
       </div>
       <div class="block">
         <div class="label-row"><p class="label" id="pickCount">Pick a few topics</p><button class="chip all" id="allChip" type="button">All</button></div>
-        <p class="label group-label">Let's talk</p>
-        <div class="chips" id="chipsTalk"></div>
+        <p class="label group-label">Get to know</p>
+        <div class="chips" id="chipsKnow"></div>
+        <p class="label group-label">Get closer</p>
+        <div class="chips" id="chipsCloser"></div>
         <p class="label group-label">Let's play</p>
         <div class="chips" id="chipsPlay"></div>
       </div>
@@ -511,7 +513,7 @@
       E("Streaming ruined the joy of TV"), E("Everyone overrates their hometown"), E("Social media made us worse listeners"),
       E("Most diets don't actually work"), E("Loyalty programmes are a scam")
     ]},
-    { id: "roast", emoji: "🔥", name: "Roast A Popular Thing", topics: [
+    { id: "roast", emoji: "🔥", name: "Roast a popular thing", topics: [
       E("Roast the Marvel Cinematic Universe"), E("Roast influencer culture"), E("Roast the 9-to-5"),
       E("Roast modern dating apps"), E("Roast self-help books"), E("Roast true crime podcasts"),
       E("Roast the gym selfie"), E("Roast wellness culture"), E("Roast LinkedIn posts"),
@@ -520,7 +522,7 @@
       E("Roast subscription services"), E("Roast networking events"), E("Roast the modern CV"),
       E("Roast airport security"), E("Roast group projects")
     ]},
-    { id: "defend", emoji: "🛡️", name: "Defend The Worst Take", topics: [
+    { id: "defend", emoji: "🛡️", name: "Defend the worst take", topics: [
       E("Defend: mornings are better than evenings"), E("Defend: socks with sandals are fine"), E("Defend: silent movies beat talkies"),
       E("Defend: handwriting is dying for a good reason"), E("Defend: the book is NOT always better"), E("Defend: working weekends sometimes makes sense"),
       E("Defend: vanilla is the best ice cream flavour"), E("Defend: flying economy is underrated"), E("Defend: cold pizza beats hot pizza"),
@@ -529,7 +531,7 @@
       E("Defend: long meetings can be useful"), E("Defend: instant noodles are a proper meal"), E("Defend: karaoke should be mandatory at parties"),
       E("Defend: it's fine to read the ending first"), E("Defend: everyone should work retail once")
     ]},
-    { id: "eli5", emoji: "👧", name: "Explain It Like You're 5", topics: [
+    { id: "eli5", emoji: "👧", name: "Explain it like you're 5", topics: [
       E("Explain why the sky is blue"), E("Explain how the internet works"), E("Explain inflation"),
       E("Explain why we dream"), E("Explain how a plane stays up"), E("Explain why ice floats"),
       E("Explain interest rates"), E("Explain why we get hiccups"), E("Explain how Wi-Fi works"),
@@ -538,7 +540,7 @@
       E("Explain why the ocean is salty"), E("Explain how a fridge keeps things cold"), E("Explain why we yawn"),
       E("Explain how bread rises"), E("Explain why stars twinkle")
     ]},
-    { id: "conspiracy", emoji: "🕵️", name: "Conspiracy Corner", topics: [
+    { id: "conspiracy", emoji: "🕵️", name: "Conspiracy corner", topics: [
       E("Birds aren't real. Defend it"), E("We never went back to the moon, why?"), E("Your phone is always listening. Discuss"),
       E("The “five second rule” is a conspiracy"), E("Mercury retrograde actually does something"), E("Big Tech wants you addicted, on purpose"),
       E("Some products are designed to break"), E("The “lost sock” dimension is real"), E("Coincidences are never really coincidences"),
@@ -565,7 +567,7 @@
       E("“Rizz”, explained to someone over 40"), E("Why everyone's already over LinkedIn"), E("The death of the nine-to-five dream"),
       E("Why everyone's a main character online"), E("Touch grass, explained")
     ]},
-    { id: "stocks", emoji: "📈", name: "Stock Market", topics: [
+    { id: "stocks", emoji: "📈", name: "Money talk", topics: [
       E("AI stocks. Bubble or breakthrough?"), E("Is gold still a safe bet?"), E("Crypto: revolution or roulette?"),
       E("The stock everyone's wrong about"), E("Is day trading just gambling?"), E("A company you'd bet your savings on"),
       E("Are meme stocks dead?"), E("Index funds vs picking your own"), E("The most overhyped IPO"),
@@ -574,7 +576,7 @@
       E("Are dividends underrated?"), E("Is timing the market ever worth it?"), E("A sector everyone's sleeping on"),
       E("Are ETFs too good to be true?"), E("Will cash ever go out of fashion?")
     ]},
-    { id: "whatami", emoji: "💥", name: "What Am I?", noIntensity: true, topics: [
+    { id: "whatami", emoji: "💥", name: "What am I?", noIntensity: true, topics: [
       E("Phone"), E("Umbrella"), E("Bridge"), E("Mirror"), E("Balloon"), E("Compass"), E("Candle"), E("Elevator"),
       E("Keyboard"), E("Volcano"), E("Passport"), E("Blanket"), E("Fireworks"), E("Whisper"), E("Deadline"),
       E("Nostalgia"), E("Jealousy"), E("Sunrise"), E("Silence"), E("Rumour"), E("Courage"), E("Habit"),
@@ -585,7 +587,7 @@
   ];
 
   var OPTIN_CATEGORIES = [
-    { id: "relationships", emoji: "❤️", name: "Relationships", topics: [
+    { id: "relationships", emoji: "❤️", name: "The 36 Questions", topics: [
       E("Given the choice of anyone in the world, who would you want as a dinner guest?"), E("Would you like to be famous? In what way?"),
       E("Before making a phone call, do you ever rehearse what you're going to say? Why?"), E("What would constitute a \"perfect\" day for you?"),
       E("When did you last sing to yourself? To someone else?"), E("If you could live to 90 and keep either the mind or body of a 30-year-old for the last 60 years, which would you choose?"),
@@ -605,11 +607,11 @@
       H("If you had to leave tonight with no chance to speak to anyone again, what would you regret not saying, and to whom?"), H("Your house is on fire. Everyone and every pet is safe. You have time for one more item. What do you grab, and why?"),
       H("Whose death in your family would affect you the most? Why?"), H("Share a real problem and ask for advice on how to handle it.")
     ]},
-    { id: "controversial", emoji: "⚖️", name: "Controversial", topics: [
+    { id: "controversial", emoji: "⚖️", name: "Love debates", topics: [
       E("Text back instantly, or leave it a few hours?"), E("Big wedding, or elope?"), E("Call, or text?"),
       E("Split the bill, or one person pays?"), E("Cheek kiss hello, or wave from a distance?"), E("Plan the whole date, or wing it?"),
       E("Match with your partner's outfit, or never?"), E("Gifts, or experiences?"), E("Retire in the mountains, or by the beach?"),
-      E("12-hour clock, or 24-hour clock?"), E("Ice cream, or frozen yoghurt?"),
+      E("Shared calendar, or keep your own?"), E("Share dessert, or order your own?"),
       E("Voice notes over 30 seconds should be illegal."), E("Saying \"I love you\" first is the braver move, not the weaker one."),
       E("It's fine to use your partner's toothbrush in a pinch."), E("Couples who match their outfits have lost the plot."),
       E("Naming a shared pet is harder than naming a child."), E("Third-date rule: outdated."),
@@ -626,7 +628,7 @@
       H("You should tell your partner about every serious ex."), H("Taking someone's surname should be a real conversation, not an assumption."),
       H("Being financially \"compatible\" matters more than being romantically compatible."), H("Splitting finances 50/50 is the only fair way.")
     ]},
-    { id: "wyr", emoji: "🔀", name: "Would You Rather", topics: [
+    { id: "wyr", emoji: "🔀", name: "Would you rather", topics: [
       E("Would you rather always be 10 minutes late or 20 minutes early?"), E("Would you rather have the ability to fly or be invisible?"),
       E("Would you rather only ever eat your favourite meal or never eat it again?"), E("Would you rather lose your phone for a week or your wallet for a week?"),
       E("Would you rather always speak your mind or say nothing for a whole day?"), E("Would you rather live without music or without films?"),
@@ -636,7 +638,8 @@
       E("Would you rather live in a treehouse or a houseboat?"), E("Would you rather give up hot drinks or cold drinks forever?"),
       E("Would you rather always overdress or always underdress for events?"), E("Would you rather have the best seat at every event or free entry to every event?"),
       H("Would you rather know how you die or when you die?"), H("Would you rather be brutally honest all the time or a comforting liar when it counts?"),
-      H("Would you rather relive your best memory forever or make a new one you'll never forget?"), H("Would you rather lose all your old photos or all your new ones from this year?")
+      H("Would you rather relive your best memory forever or make a new one you'll never forget?"), H("Would you rather lose all your old photos or all your new ones from this year?"),
+      E("Would you rather only use a 12-hour clock or a 24-hour clock?"), E("Would you rather give up ice cream or frozen yoghurt forever?")
     ]}
   ];
 
@@ -699,7 +702,10 @@
     wyr: "#9fa8ff",           // periwinkle
     general: "#e4e4ec"
   };
-  var TALK_IDS = ["comfort", "work", "travel", "confessions", "philosophy", "millennial", "genz", "stocks", "relationships", "controversial"];
+  // Three groups on the deck builder. KNOW and CLOSER together are the talk categories.
+  var KNOW_IDS = ["comfort", "work", "travel", "millennial", "genz", "stocks"];
+  var CLOSER_IDS = ["relationships", "controversial", "confessions", "philosophy"];
+  var TALK_IDS = KNOW_IDS.concat(CLOSER_IDS);
   var PLAY_IDS = ["hottakes", "roast", "defend", "eli5", "conspiracy", "whatami", "wyr"];
   // Heavier categories are never in the random starting three. Someone has to pick them.
   var HEAVY_IDS = ["relationships", "controversial"];
@@ -1241,7 +1247,7 @@
     var n = pickedCount();
     $("pickCount").textContent = n ? n + (n === 1 ? " category" : " categories") : "Pick a few topics";
     var idx = 0;
-    [["chipsTalk", TALK_IDS], ["chipsPlay", PLAY_IDS]].forEach(function (pair) {
+    [["chipsKnow", KNOW_IDS], ["chipsCloser", CLOSER_IDS], ["chipsPlay", PLAY_IDS]].forEach(function (pair) {
       var box = $(pair[0]);
       box.innerHTML = "";
       pair[1].forEach(function (id) {
