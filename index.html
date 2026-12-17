@@ -4,23 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Getting Closer. A conversation game for dates, parties and everyone in between</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <meta name="theme-color" content="#16131c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Getting Closer">
 <meta property="og:description" content="A conversation game for dates, parties and everyone in between.">
 <meta property="og:url" content="https://imraansafla.github.io/getting-closer/">
-<meta property="og:image" content="https://imraansafla.github.io/getting-closer/og-image.png">
+<meta property="og:image" content="https://imraansafla.github.io/getting-closer/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Getting Closer. Things to talk about. For dates, parties and everyone in between.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Getting Closer">
 <meta name="twitter:description" content="A conversation game for dates, parties and everyone in between.">
-<meta name="twitter:image" content="https://imraansafla.github.io/getting-closer/og-image.png">
+<meta name="twitter:image" content="https://imraansafla.github.io/getting-closer/og-image.png?v=2">
 <style>
   /* Space Grotesk (Latin subset, weights 400 to 700) by Florian Karsten. SIL Open Font License 1.1. Embedded so it works offline. */
   @font-face {
@@ -146,6 +147,7 @@
   .turn .you { color: var(--accent, var(--lime)); transition: color .3s ease; }
   .stage { position: relative; flex: 1; min-height: 360px; margin: 22px 0 18px; perspective: 1400px; }
   .deck .cardback { position: absolute; inset: 0; }
+  .deck .cardback.fly { pointer-events: none; }
   .deck .cardback:nth-child(1) { transform: translate(-10px, 14px) rotate(-5deg); opacity: .55; }
   .deck .cardback:nth-child(2) { transform: translate(8px, 9px) rotate(3.5deg); opacity: .8; }
   .deck .cardback:nth-child(3) { transform: translate(0, 4px) rotate(-1deg); }
@@ -231,7 +233,12 @@
 
   /* ================= PHONE ================= */
   @media (max-width: 620px) {
-    .app { margin: 0; border-radius: 0; min-height: 100vh; min-height: 100dvh; max-width: none; }
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--surface); }
+    .app {
+      position: fixed; inset: 0; margin: 0; border-radius: 0; min-height: 0; max-width: none;
+      overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    }
+    .screen { min-height: 100%; flex: 1 0 auto; }
     .screen { padding: max(22px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom)); }
     .screen-end { padding-top: max(48px, env(safe-area-inset-top)); }
     .stage { min-height: 330px; }
@@ -698,9 +705,15 @@
     osc.start(time);
     osc.stop(time + dur + 0.02);
   }
-  // Card riffle: a quick run of soft clicks. The landing flip is lower and longer.
+  // Card shuffle: a loose, uneven run of soft clicks. The landing flip is lower and longer.
   function playRiffle() {
-    try { for (var i = 0; i < 4; i++) tone("triangle", 180 + Math.random() * 50, 130, 0.045, 0.07, i * 0.05); } catch (e) {}
+    try {
+      var n = 5 + Math.floor(Math.random() * 4), t = 0;
+      for (var i = 0; i < n; i++) {
+        tone("triangle", 170 + Math.random() * 70, 120, 0.04, 0.05 + Math.random() * 0.04, t);
+        t += 0.025 + Math.random() * 0.045;
+      }
+    } catch (e) {}
   }
   function playFlip() { try { tone("triangle", 150, 110, 0.1, 0.13, 0); } catch (e) {} }
   function playHeartbeat() {
@@ -783,6 +796,7 @@
       target.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" });
     }
     window.scrollTo(0, 0);
+    $("app").scrollTop = 0;
   }
 
   // ---------- HOME ----------
@@ -838,22 +852,29 @@
 
   $("justPlayBtn").addEventListener("click", function () {
     getAudioContext();
-    leaveHome(function () { session = newSession("free"); saveSession(); enterPlay(true); });
+    leaveHome(function () { openSetup("free"); });
   });
   $("setupBtn").addEventListener("click", function () { openSetup("game"); });
   $("continueBtn").addEventListener("click", function () { leaveHome(function () { enterPlay(false); }); });
 
   // ---------- SETUP ----------
-  var setupMode = "game"; // "game" builds a new game; "deck" edits categories mid-play
+  // "game" sets up a named game, "free" builds the deck before Just play,
+  // "deck" edits the deck mid-play.
+  var setupMode = "game";
+  var deckSnapshot = "";
+  function deckKey() {
+    return JSON.stringify([selectedDefault.slice().sort(), selectedOptin.slice().sort(), currentIntensity]);
+  }
   var LENGTHS = [{ v: 10, label: "10 rounds" }, { v: 20, label: "20 rounds" }, { v: 0, label: "Endless" }];
   var INTENSITIES = [{ id: "easy", label: "Easy" }, { id: "mix", label: "Mix" }, { id: "hard", label: "Hard" }];
 
   function openSetup(mode) {
     setupMode = mode;
-    $("setupTitle").textContent = mode === "game" ? "Who's in?" : "Your deck";
+    deckSnapshot = deckKey();
+    $("setupTitle").textContent = mode === "game" ? "Who's in?" : (mode === "free" ? "Build your card deck" : "Your deck");
     $("playersBlock").hidden = mode !== "game";
     $("lengthBlock").hidden = mode !== "game";
-    $("startBtn").textContent = mode === "game" ? "Start game" : "Back to the cards";
+    $("startBtn").textContent = mode === "game" ? "Start game" : (mode === "free" ? "Deal the cards" : "Back to the cards");
     renderSetup();
     show("setup");
   }
@@ -969,16 +990,21 @@
   $("startBtn").addEventListener("click", function () {
     getAudioContext();
     if (setupMode === "deck") { backToCards(); return; }
-    session = newSession("game");
+    session = newSession(setupMode === "free" ? "free" : "game");
     saveSession();
     enterPlay(true);
   });
 
+  // Back from deck settings. If the deck changed, the card on the table is swapped
+  // for one from the new deck. It replaces the current turn rather than using up a round.
   function backToCards() {
+    var changed = deckKey() !== deckSnapshot;
     show("play");
-    // A card that no longer fits the deck stays on the table. The next deal follows the new choices.
     updatePlayChrome();
     updateAvailability();
+    if (changed && getBuckets().length) {
+      setTimeout(redeal, canAnimate() ? 240 : 0);
+    }
   }
 
   // ---------- PLAY ----------
@@ -1052,50 +1078,75 @@
   }
 
   // ----- Cardistry -----
+  function rand(min, max) { return min + Math.random() * (max - min); }
+  var deckEl = $("deck");
+
+  // The resting deck jostles, each card in its own direction.
   function riffleDeck() {
     if (!canAnimate()) return;
     deckBacks.forEach(function (b, i) {
-      b.animate([
-        { transform: DECK_BASE[i] },
-        { transform: DECK_BASE[i] + " translateY(-12px) rotate(" + (i % 2 ? 4 : -4) + "deg)" },
-        { transform: DECK_BASE[i] }
-      ], { duration: 280, delay: i * 60, easing: "cubic-bezier(.3,.7,.4,1)" });
+      var lift = DECK_BASE[i] + " translate(" + rand(-14, 14).toFixed(1) + "px, " + rand(-18, -6).toFixed(1) + "px) rotate(" + rand(-7, 7).toFixed(1) + "deg)";
+      b.animate([{ transform: DECK_BASE[i] }, { transform: lift }, { transform: DECK_BASE[i] }],
+        { duration: rand(260, 380), delay: rand(0, 140), easing: "cubic-bezier(.3,.7,.4,1)" });
     });
   }
 
-  // Off the table: flick the old card away in the swipe direction.
+  // A burst of loose cards spins out of the deck and snaps back in, different every time.
+  function shuffleBurst() {
+    if (!canAnimate()) return;
+    var n = 4 + Math.floor(Math.random() * 4);
+    for (var i = 0; i < n; i++) {
+      var c = el("div", "cardback fly", BACK_SVG);
+      deckEl.appendChild(c);
+      var side = Math.random() < 0.5 ? -1 : 1;
+      var out = "translate(" + (side * rand(40, 150)).toFixed(0) + "px, " + rand(-70, 50).toFixed(0) + "px) rotate(" + (side * rand(8, 38)).toFixed(1) + "deg) scale(" + rand(0.82, 0.96).toFixed(2) + ")";
+      var start = "translate(0, 6px) rotate(" + rand(-4, 4).toFixed(1) + "deg) scale(.9)";
+      var a = c.animate([
+        { transform: start, opacity: 0 },
+        { transform: out, opacity: 1, offset: 0.45 },
+        { transform: "translate(" + rand(-6, 6).toFixed(0) + "px, 4px) rotate(" + rand(-3, 3).toFixed(1) + "deg) scale(.92)", opacity: 0 }
+      ], { duration: rand(380, 560), delay: rand(40, 260), easing: "cubic-bezier(.25,.8,.3,1)", fill: "both" });
+      a.finished.then(remover(c), remover(c));
+    }
+  }
+  function remover(n) { return function () { n.remove(); }; }
+
+  // Off the table: flick the old card away in the swipe direction, at a random arc.
   function throwCard(card, dir) {
     if (!canAnimate()) { card.remove(); return Promise.resolve(); }
     var from = card.style.transform || "none";
     var a = card.animate([
       { transform: from, opacity: 1 },
-      { transform: "translate(" + dir * 135 + "%, -12%) rotate(" + dir * 30 + "deg)", opacity: 0 }
-    ], { duration: 400, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+      { transform: "translate(" + (dir * rand(120, 160)).toFixed(0) + "%, " + rand(-30, 10).toFixed(0) + "%) rotate(" + (dir * rand(20, 50)).toFixed(1) + "deg)", opacity: 0 }
+    ], { duration: rand(340, 440), easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
     return a.finished.then(function () { card.remove(); }, function () { card.remove(); });
   }
 
-  // Off the deck: slide up face down with a little lift, then flip face up.
+  // Off the deck: rises face down from a random angle, lifts, then flips face up.
   function dealIn(card, fast) {
-    var tilt = (Math.random() * 3 - 1.5).toFixed(2);
+    var tilt = rand(-2.2, 2.2).toFixed(2);
     card.style.transform = "rotate(" + tilt + "deg)";
     if (!canAnimate()) {
       if (typeof card.animate === "function") return card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }).finished;
       return Promise.resolve();
     }
-    var delay = fast ? 0 : 140;
+    var delay = fast ? 0 : rand(300, 380);
     var inner = card.firstChild;
+    var startX = rand(-30, 30).toFixed(0), startR = rand(-12, 12).toFixed(1), overR = (tilt * -1.8).toFixed(1);
     var move = card.animate([
-      { transform: "translate(-8px, 18px) rotate(-5deg) scale(.95)" },
-      { transform: "translate(0, -16px) rotate(" + tilt + "deg) scale(1.035)", offset: 0.55 },
-      { transform: "rotate(" + tilt + "deg)" }
-    ], { duration: 560, delay: delay, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      { transform: "translate(" + startX + "px, 26px) rotate(" + startR + "deg) scale(.92)", opacity: 0 },
+      { transform: "translate(" + (startX * 0.8).toFixed(0) + "px, 20px) rotate(" + (startR * 0.8).toFixed(1) + "deg) scale(.93)", opacity: 1, offset: 0.1 },
+      { transform: "translate(" + (startX * -0.2).toFixed(0) + "px, -18px) rotate(" + overR + "deg) scale(1.04)", opacity: 1, offset: 0.55 },
+      { transform: "rotate(" + tilt + "deg)", opacity: 1 }
+    ], { duration: rand(520, 620), delay: delay, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    var flipDir = Math.random() < 0.5 ? -1 : 1;
     var flip = inner.animate([
-      { transform: "rotateY(-180deg)" },
-      { transform: "rotateY(-180deg)", offset: 0.3 },
-      { transform: "rotateY(12deg)", offset: 0.82 },
+      { transform: "rotateY(" + flipDir * 180 + "deg)" },
+      { transform: "rotateY(" + flipDir * 180 + "deg)", offset: 0.28 },
+      { transform: "rotateY(" + flipDir * -12 + "deg)", offset: 0.82 },
       { transform: "rotateY(0deg)" }
-    ], { duration: 700, delay: delay, easing: "cubic-bezier(.4,0,.2,1)", fill: "backwards" });
-    setTimeout(playFlip, delay + 430);
+    ], { duration: rand(640, 760), delay: delay, easing: "cubic-bezier(.4,0,.2,1)", fill: "backwards" });
+    setTimeout(playFlip, delay + 420);
     return Promise.all([move.finished, flip.finished]);
   }
 
@@ -1119,6 +1170,7 @@
     nextBtn.disabled = true;
     var p1 = old ? throwCard(old, dir || 1) : Promise.resolve();
     riffleDeck();
+    shuffleBurst();
     playRiffle();
     var p2 = dealIn(card, opts.fast);
     return Promise.all([p1, p2]).then(done, done);
@@ -1138,6 +1190,19 @@
     state.seen[t.id] = true;
     saveSession();
     placeCard(t, dir);
+  }
+
+  function redeal() {
+    if (busy || !session) return;
+    if (!currentTopic || session.round < 1) { deal(1); return; }
+    var t = pickTopic(session.lastCat);
+    if (!t) { updateAvailability(); return; }
+    session.lastCat = t.categoryId;
+    session.current = t.id;
+    state.spins[t.id] = (state.spins[t.id] || 0) + 1;
+    state.seen[t.id] = true;
+    saveSession();
+    placeCard(t, Math.random() < 0.5 ? -1 : 1);
   }
 
   function enterPlay(fresh) {
@@ -1180,12 +1245,12 @@
   function updateAvailability() {
     var none = getBuckets().length === 0;
     $("setupHint").hidden = !none;
-    $("startBtn").disabled = none && setupMode === "game";
+    $("startBtn").disabled = none && setupMode !== "deck";
     $("playHint").hidden = !none || currentScreen !== "play";
     if (currentScreen === "play") nextBtn.disabled = busy || (none && !isFinished());
   }
 
-  nextBtn.addEventListener("click", function () { if (isFinished()) showEnd(); else deal(1); });
+  nextBtn.addEventListener("click", function () { if (isFinished()) showEnd(); else deal(Math.random() < 0.5 ? -1 : 1); });
   $("deckBtn").addEventListener("click", function () { openSetup("deck"); });
   $("exitBtn").addEventListener("click", function () {
     if (busy) return;
