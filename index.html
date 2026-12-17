@@ -362,12 +362,12 @@
       </div>
       <div class="block">
         <div class="label-row"><p class="label" id="pickCount">Pick a few topics</p><button class="chip all" id="allChip" type="button">All</button></div>
+        <p class="label group-label">Let's play</p>
+        <div class="chips" id="chipsPlay"></div>
         <p class="label group-label">Get to know</p>
         <div class="chips" id="chipsKnow"></div>
         <p class="label group-label">Get closer</p>
         <div class="chips" id="chipsCloser"></div>
-        <p class="label group-label">Let's play</p>
-        <div class="chips" id="chipsPlay"></div>
       </div>
       <div class="block">
         <button class="chip deep" id="deepChip" type="button" aria-pressed="false" aria-describedby="deepNote">Go deeper</button>
@@ -1247,7 +1247,7 @@
     var n = pickedCount();
     $("pickCount").textContent = n ? n + (n === 1 ? " category" : " categories") : "Pick a few topics";
     var idx = 0;
-    [["chipsKnow", KNOW_IDS], ["chipsCloser", CLOSER_IDS], ["chipsPlay", PLAY_IDS]].forEach(function (pair) {
+    [["chipsPlay", PLAY_IDS], ["chipsKnow", KNOW_IDS], ["chipsCloser", CLOSER_IDS]].forEach(function (pair) {
       var box = $(pair[0]);
       box.innerHTML = "";
       pair[1].forEach(function (id) {
