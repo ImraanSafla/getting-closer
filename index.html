@@ -294,8 +294,8 @@
         <div class="seg" id="lengthSeg" role="group" aria-labelledby="lengthLabel"></div>
       </div>
       <div class="block">
-        <p class="label" id="intensityLabel">Intensity</p>
-        <div class="seg" id="intensitySeg" role="group" aria-labelledby="intensityLabel"></div>
+        <p class="label" id="intensityLabel">Deep questions</p>
+        <div class="seg seg-2" id="intensitySeg" role="group" aria-labelledby="intensityLabel"></div>
       </div>
       <div class="block">
         <div class="label-row"><p class="label" id="pickCount">Pick a few</p><button class="chip all" id="allChip" type="button">All</button></div>
@@ -310,7 +310,7 @@
       </div>
     </div>
     <div class="setup-foot">
-      <p class="empty-hint" id="setupHint" hidden>Try widening your categories or changing your intensity.</p>
+      <p class="empty-hint" id="setupHint" hidden>Pick a category or two to deal from.</p>
       <button class="btn btn-primary" id="startBtn" type="button">Start game</button>
     </div>
   </section>
@@ -321,7 +321,7 @@
       <button class="icon-btn" id="exitBtn" type="button" aria-label="Leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <span class="counter" id="counter"></span>
       <div class="top-right">
-        <button class="icon-btn" id="deckBtn" type="button" aria-label="Change categories and intensity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        <button class="icon-btn" id="deckBtn" type="button" aria-label="Change your deck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
         <button class="icon-btn" id="favListBtn" type="button" aria-label="Favourites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="badge" id="favCount" hidden></span></button>
       </div>
     </div>
@@ -331,7 +331,7 @@
         <div class="cardback"></div><div class="cardback"></div><div class="cardback"></div>
       </div>
     </div>
-    <p class="empty-hint" id="playHint" hidden>Try widening your categories or changing your intensity.</p>
+    <p class="empty-hint" id="playHint" hidden>Pick a category or two to deal from.</p>
     <div class="play-actions">
       <button class="icon-btn" id="backCardBtn" type="button" aria-label="Previous card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button class="icon-btn" id="favBtn" type="button" aria-label="Save to favourites" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
@@ -679,7 +679,9 @@
   // Choices are remembered between visits.
   var selectedDefault = keepKnown(state.prefs.defaults, ALL_IDS) || ALL_IDS.slice();
   var selectedOptin = keepKnown(state.prefs.optin, OPTIN_IDS) || [];
-  var currentIntensity = ["easy", "mix", "hard"].indexOf(state.prefs.intensity) !== -1 ? state.prefs.intensity : "mix";
+  // Deep questions on is "mix" (every card), off is "easy" (light cards only). The old
+  // Hard-only setting is gone; saved "hard" becomes "mix".
+  var currentIntensity = state.prefs.intensity === "easy" ? "easy" : "mix";
   var setupPlayers = Array.isArray(state.prefs.players) ? state.prefs.players.filter(function (n) { return typeof n === "string" && n; }).slice(0, 12) : [];
   var setupLength = [10, 20, 0].indexOf(state.prefs.length) !== -1 ? state.prefs.length : 20;
   soundEnabled = state.prefs.muted !== true;
@@ -811,10 +813,6 @@
   }
   function playFanfare() {
     try { [523, 659, 784, 1047].forEach(function (f, i) { tone("triangle", f, 0, i === 3 ? 0.5 : 0.14, 0.08, i * 0.1); }); } catch (e) {}
-  }
-  // Hard only: the "dun, dun, DUNNN" sting.
-  function playIntensitySound() {
-    try { tone("triangle", 110, 0, 0.15, 0.06, 0); tone("triangle", 110, 0, 0.15, 0.06, 0.24); tone("triangle", 92, 0, 0.85, 0.075, 0.5); } catch (e) {}
   }
 
   // ---------- POOL AND DRAW ----------
@@ -960,7 +958,7 @@
     return JSON.stringify([selectedDefault.slice().sort(), selectedOptin.slice().sort(), currentIntensity]);
   }
   var LENGTHS = [{ v: 10, label: "10 rounds" }, { v: 20, label: "20 rounds" }, { v: 0, label: "Endless" }];
-  var INTENSITIES = [{ id: "easy", label: "Easy" }, { id: "mix", label: "Mix" }, { id: "hard", label: "Hard" }];
+  var INTENSITIES = [{ id: "mix", label: "On" }, { id: "easy", label: "Off" }];
 
   function openSetup(mode) {
     setupMode = mode;
@@ -1044,7 +1042,7 @@
     renderSeg($("intensitySeg"), INTENSITIES, function (l) { return l.id === currentIntensity; }, function (l) {
       var changed = currentIntensity !== l.id;
       currentIntensity = l.id; savePrefs(); renderSetup();
-      if (changed && l.id === "hard") playIntensitySound(); else if (changed) playTap();
+      if (changed) playPluck(l.id === "mix", 4);
     });
     // The button says what it will do: All when anything is missing, Clear when everything is in.
     var everything = isEverything();
@@ -1139,7 +1137,7 @@
     front.style.setProperty("--c", colourOf(t.categoryId));
     var who = isReplay ? null : playerFor(session.round);
     var next = isReplay ? null : (session.players.length > 1 ? playerFor(session.round + 1) : null);
-    var pill = t.intensity === "h" && !(CATEGORY_BY_ID[t.categoryId] || {}).noIntensity ? '<span class="pill">Hard</span>' : "";
+    var pill = t.intensity === "h" && !(CATEGORY_BY_ID[t.categoryId] || {}).noIntensity ? '<span class="pill">Deep</span>' : "";
     var head = '<div class="card-head"><span>' + escapeHtml(t.categoryName) + "</span>" + (isReplay ? '<span class="pill">Favourite</span>' : pill) + "</div>";
     if (t.categoryId === "whatami") {
       var looker = who ? escapeHtml(who) : "the describer";
