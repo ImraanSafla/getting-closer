@@ -228,6 +228,12 @@
   .fav-item .icon-btn { background: transparent; color: var(--muted); align-self: center; margin-right: 4px; }
   .fav-empty { margin: 0; font-size: 15px; color: var(--muted); }
 
+  .home-hero, .table, .key-hint { display: none; }
+  .discard { position: absolute; border-radius: 28px; cursor: pointer; transform-origin: center; }
+  .discard .card-front { position: absolute; inset: 0; }
+  .discard * { pointer-events: none; }
+  .key-hint { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+
   /* ================= HOVER (fine pointers only) ================= */
   @media (hover: hover) and (pointer: fine) {
     .btn-primary:hover:not(:disabled) { background: #d4ff4a; }
@@ -245,6 +251,7 @@
     .support a:hover { color: #ffffff; }
     .fav-open:hover { color: #ffffff; }
     .card-front { cursor: grab; }
+    .discard:hover { filter: brightness(1.08); }
   }
 
   /* ================= PHONE ================= */
@@ -259,6 +266,47 @@
     .screen-end { padding-top: max(48px, env(safe-area-inset-top)); }
     .stage { min-height: 330px; }
     .setup-foot { margin: 0 -18px min(-20px, calc(env(safe-area-inset-bottom) * -1)); padding: 12px 18px max(20px, env(safe-area-inset-bottom)); }
+  }
+
+  /* ================= DESKTOP: the whole window is the table ================= */
+  @media (min-width: 1000px) and (min-height: 640px) {
+    html, body { height: 100%; overflow: hidden; }
+    .app { position: fixed; inset: 0; margin: 0; max-width: none; min-height: 0; border-radius: 0; overflow-x: hidden; overflow-y: auto; }
+    .screen { min-height: 100%; }
+
+    /* Home: words and buttons on the left, a table of cards on the right */
+    .screen-home { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; grid-template-rows: auto 1fr auto auto auto; column-gap: 56px; padding: 44px 64px 40px; }
+    .screen-home .brand { grid-column: 1; grid-row: 1; font-size: 22px; }
+    .screen-home .brand svg { width: 38px; height: 38px; }
+    .home-hero { display: block; grid-column: 1; grid-row: 2; align-self: end; margin: 0 0 22px; font-size: 92px; line-height: .92; font-weight: 700; letter-spacing: -0.035em; }
+    .screen-home .fan { grid-column: 2; grid-row: 1 / -1; margin: 0; min-height: 0; }
+    .screen-home .tagline { grid-column: 1; grid-row: 3; font-size: 17px; }
+    .screen-home .home-actions { grid-column: 1; grid-row: 4; }
+    .screen-home .support { grid-column: 1; grid-row: 5; text-align: left; }
+    .fan-card { width: 300px; }
+    .fan-face { font-size: 23px; padding: 22px 24px; border-radius: 24px; }
+    .fan-card[data-slot="0"] { top: 4%; left: 2%; --r: -6deg; }
+    .fan-card[data-slot="1"] { top: 12%; left: 54%; right: auto; --r: 5deg; }
+    .fan-card[data-slot="2"] { top: 38%; left: 24%; --r: -2deg; }
+    .fan-card[data-slot="3"] { top: 60%; left: 60%; --r: 7deg; }
+    .fan-card[data-slot="4"] { top: 70%; left: 4%; --r: -4deg; }
+    .fan-card[data-slot="3"] .fan-face { animation-delay: -1s; }
+    .fan-card[data-slot="4"] .fan-face { animation-delay: -3s; }
+
+    /* Deck builder and end screen: a wider, centred column */
+    .screen-setup { --px: max(22px, calc((100% - 680px) / 2)); padding-left: var(--px); padding-right: var(--px); }
+    .setup-foot { margin: 0 calc(var(--px) * -1) -24px; padding: 12px var(--px) 24px; }
+    .screen-end { padding-left: max(22px, calc((100% - 560px) / 2)); padding-right: max(22px, calc((100% - 560px) / 2)); }
+
+    /* Play: a bigger card in the middle; thrown cards land on the table around it */
+    .screen-play { --px: max(22px, calc((100% - 540px) / 2)); position: relative; padding-left: var(--px); padding-right: var(--px); }
+    .screen-play > :not(.table):not(.sr-only) { position: relative; z-index: 1; }
+    .table { display: block; position: absolute; inset: 0; z-index: 0; }
+    .stage { flex: 0 1 620px; min-height: 380px; }
+    .card-front { padding: 30px; }
+    .card-text { font-size: 42px; }
+    .card-text.long { font-size: 31px; }
+    .key-hint { display: block; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -276,6 +324,7 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.5 6C10.4919 6 4 12.4919 4 20.5C4 38.5 28 42 28 42V35H29.5C37.5081 35 44 28.5081 44 20.5C44 12.4919 37.5081 6 29.5 6H18.5ZM24 23.5C25.3807 23.5 26.5 22.3807 26.5 21C26.5 19.6193 25.3807 18.5 24 18.5C22.6193 18.5 21.5 19.6193 21.5 21C21.5 22.3807 22.6193 23.5 24 23.5ZM34.5 21C34.5 22.3807 33.3807 23.5 32 23.5C30.6193 23.5 29.5 22.3807 29.5 21C29.5 19.6193 30.6193 18.5 32 18.5C33.3807 18.5 34.5 19.6193 34.5 21ZM16 23.5C17.3807 23.5 18.5 22.3807 18.5 21C18.5 19.6193 17.3807 18.5 16 18.5C14.6193 18.5 13.5 19.6193 13.5 21C13.5 22.3807 14.6193 23.5 16 23.5Z"/></svg>
       <span>getting closer</span>
     </div>
+    <p class="home-hero" aria-hidden="true">Getting<br>Closer.</p>
     <div class="fan" id="fan" aria-hidden="true"></div>
     <p class="tagline">Things to talk about for dates, parties and everything in between.</p>
     <div class="home-actions">
@@ -327,6 +376,7 @@
 
   <!-- ================= PLAY ================= -->
   <section class="screen screen-play" id="screenPlay" data-screen="play" aria-label="Cards" hidden>
+    <div class="table" id="table"></div>
     <div class="topbar">
       <button class="icon-btn" id="exitBtn" type="button" aria-label="Leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <span class="counter" id="counter"></span>
@@ -347,6 +397,7 @@
       <button class="icon-btn" id="favBtn" type="button" aria-label="Save to favourites" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
       <button class="btn btn-light" id="nextBtn" type="button">Deal</button>
     </div>
+    <p class="key-hint">Throw with the arrow keys. Backspace brings a card back.</p>
     <div class="sr-only" id="liveRegion" aria-live="polite"></div>
   </section>
 
@@ -651,6 +702,8 @@
   var BRAND_PATH = document.querySelector(".brand path").getAttribute("d");
   var BACK_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="' + BRAND_PATH + '"/></svg>';
   function colourOf(catId) { return CAT_COLOURS[catId] || "#e4e4ec"; }
+  var WIDE_MQ = window.matchMedia ? window.matchMedia("(min-width: 1000px) and (min-height: 640px)") : null;
+  function isWide() { return !!(WIDE_MQ && WIDE_MQ.matches); }
   function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function canAnimate() { return !reducedMotion() && typeof document.body.animate === "function"; }
 
@@ -1006,7 +1059,7 @@
   function renderHome() {
     var fan = $("fan");
     fan.innerHTML = "";
-    sampleTopics(3).forEach(function (t, i) {
+    sampleTopics(isWide() ? 5 : 3).forEach(function (t, i) {
       var c = makeFanCard(t, i);
       fan.appendChild(c);
       fanIn(c, 80 + i * 110);
@@ -1234,8 +1287,9 @@
     if (front) front.classList.remove("revealing");
   }
 
-  function buildCard(t, isReplay) {
+  function buildCard(t, isReplay, replayLabel) {
     var card = el("div", "card");
+    card.setAttribute("data-id", t.id);
     var inner = el("div", "card-inner");
     var front = el("div", "card-face card-front");
     var back = el("div", "card-face cardback", BACK_SVG);
@@ -1243,7 +1297,7 @@
     var who = isReplay ? null : playerFor(session.round);
     var next = isReplay ? null : (session.players.length > 1 ? playerFor(session.round + 1) : null);
     var pill = t.intensity === "h" && !(CATEGORY_BY_ID[t.categoryId] || {}).noIntensity ? '<span class="pill">Deep</span>' : "";
-    var head = '<div class="card-head"><span>' + escapeHtml(t.categoryName) + "</span>" + (isReplay ? '<span class="pill">Favourite</span>' : pill) + "</div>";
+    var head = '<div class="card-head"><span>' + escapeHtml(t.categoryName) + "</span>" + (isReplay ? '<span class="pill">' + (replayLabel || "Favourite") + "</span>" : pill) + "</div>";
     if (t.categoryId === "whatami") {
       var looker = who ? escapeHtml(who) : "the describer";
       front.innerHTML = head +
@@ -1318,6 +1372,7 @@
   // Off the table: flick the old card away along the angle, with a random spin.
   function throwCard(card, angle) {
     playThrow();
+    if (isWide()) { var landed = throwToTable(card, angle); if (landed) return landed; }
     if (!canAnimate()) { card.remove(); return Promise.resolve(); }
     var from = card.style.transform || "none";
     var dist = rand(130, 170), cx = Math.cos(angle), cy = Math.sin(angle);
@@ -1327,6 +1382,83 @@
       { transform: "translate(" + (cx * dist).toFixed(0) + "%, " + (cy * dist).toFixed(0) + "%) rotate(" + spin.toFixed(1) + "deg)", opacity: 0 }
     ], { duration: rand(340, 440), easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
     return a.finished.then(function () { card.remove(); }, function () { card.remove(); });
+  }
+
+  // ----- Desktop table: thrown cards land around the middle and stay there -----
+  var tableEl = $("table");
+  var MAX_DISCARDS = 12;
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function throwToTable(card, angle) {
+    var sr = stage.getBoundingClientRect(), tr = tableEl.getBoundingClientRect();
+    if (!sr.width || !tr.width) return null;
+    var cos = Math.cos(angle), sin = Math.sin(angle);
+    var side = Math.abs(cos) < 0.25 ? (Math.random() < 0.5 ? -1 : 1) : (cos > 0 ? 1 : -1);
+    var room = side > 0 ? tr.right - sr.right : sr.left - tr.left;
+    var scale = clamp((room - 56) / sr.width, 0, 0.42);
+    if (scale < 0.24) return null; // not enough table: fly off instead
+    var w = sr.width * scale, h = sr.height * scale;
+    var x = side > 0 ? rand(sr.right + 28 + w / 2, tr.right - 28 - w / 2) : rand(tr.left + 28 + w / 2, sr.left - 28 - w / 2);
+    var y = clamp(sr.top + sr.height / 2 + sin * sr.height * 0.55 + rand(-90, 90), tr.top + 48 + h / 2, tr.bottom - 48 - h / 2);
+    var rot = rand(-22, 22);
+    var dx = x - (sr.left + sr.width / 2), dy = y - (sr.top + sr.height / 2);
+    var id = card.getAttribute("data-id");
+    function land() { addDiscard(card, id, x - tr.left, y - tr.top, rot, scale, sr); card.remove(); }
+    if (!canAnimate()) { land(); return Promise.resolve(); }
+    var from = card.style.transform || "none";
+    var a = card.animate([
+      { transform: from },
+      { transform: "translate(" + (dx * 0.55 + cos * 70).toFixed(0) + "px, " + (dy * 0.55 + sin * 70).toFixed(0) + "px) rotate(" + (rot * 1.8).toFixed(1) + "deg) scale(" + ((1 + scale) / 2).toFixed(2) + ")", offset: 0.5 },
+      { transform: "translate(" + dx.toFixed(0) + "px, " + dy.toFixed(0) + "px) rotate(" + rot.toFixed(1) + "deg) scale(" + scale.toFixed(3) + ")" }
+    ], { duration: rand(480, 580), easing: "cubic-bezier(.3,.7,.25,1)", fill: "forwards" });
+    return a.finished.then(land, land);
+  }
+  function addDiscard(card, id, x, y, rot, scale, sr) {
+    var front = card.querySelector(".card-front");
+    if (!front || !id) return;
+    var d = el("div", "discard");
+    d.setAttribute("role", "button");
+    d.tabIndex = 0;
+    d.setAttribute("data-id", id);
+    var t = ALL_TOPICS_BY_ID[id];
+    d.setAttribute("aria-label", "Bring back: " + (t ? (t.categoryId === "whatami" ? t.categoryName : nice(t.text)) : "card"));
+    d.style.width = sr.width + "px"; d.style.height = sr.height + "px";
+    d.style.left = (x - sr.width / 2) + "px"; d.style.top = (y - sr.height / 2) + "px";
+    d.style.transform = "rotate(" + rot.toFixed(1) + "deg) scale(" + scale.toFixed(3) + ")";
+    var f = front.cloneNode(true);
+    f.classList.remove("revealing");
+    d.appendChild(f);
+    d.addEventListener("click", function () { bringBack(d); });
+    d.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); bringBack(d); } });
+    tableEl.appendChild(d);
+    var all = tableEl.querySelectorAll(".discard");
+    if (all.length > MAX_DISCARDS) fadeOut(all[0]);
+  }
+  function fadeOut(d) {
+    if (!canAnimate()) { d.remove(); return; }
+    d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).finished.then(remover(d), remover(d));
+  }
+  function clearTable() { tableEl.innerHTML = ""; }
+  function angleToDiscard(d) {
+    var r = d.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    return Math.atan2(r.top + r.height / 2 - (sr.top + sr.height / 2), r.left + r.width / 2 - (sr.left + sr.width / 2));
+  }
+  function findDiscard(id) {
+    var all = tableEl.querySelectorAll('.discard[data-id="' + id + '"]');
+    return all.length ? all[all.length - 1] : null;
+  }
+  // Clicking a card on the table: the one just before this card is the same as
+  // Previous card. Any older one comes back as a replay that doesn't use a round.
+  function bringBack(d) {
+    if (busy || !session) return;
+    var id = d.getAttribute("data-id");
+    var prev = session.history[session.history.length - 1];
+    if (currentTopic && currentTopic.id === session.current && id === prev) { previousCard(); return; }
+    var t = ALL_TOPICS_BY_ID[id];
+    if (!t) return;
+    getAudioContext();
+    var a = angleToDiscard(d);
+    d.remove();
+    placeCard(t, null, { replay: true, back: true, fromAngle: a, label: "Again" });
   }
 
   // Back onto the table: the previous card slides in face up from where it went.
@@ -1380,7 +1512,7 @@
     opts = opts || {};
     clearReveal();
     var old = currentCard;
-    var card = buildCard(t, opts.replay);
+    var card = buildCard(t, opts.replay, opts.label);
     currentCard = card;
     currentTopic = t;
     stage.appendChild(card);
@@ -1394,7 +1526,7 @@
     var p1 = old ? throwCard(old, angle) : Promise.resolve();
     var p2;
     if (opts.back) {
-      p2 = returnIn(card, angle + Math.PI);
+      p2 = returnIn(card, opts.fromAngle != null ? opts.fromAngle : angle + Math.PI);
     } else {
       riffleDeck();
       shuffleBurst();
@@ -1462,11 +1594,14 @@
     if (!t) { updatePlayChrome(); return; }
     session.lastCat = t.categoryId;
     saveSession();
-    placeCard(t, randomAngle(), { back: true });
+    var d = findDiscard(prevId), from = null;
+    if (d) { from = angleToDiscard(d); d.remove(); }
+    placeCard(t, null, { back: true, fromAngle: from });
   }
 
   function enterPlay(fresh) {
     clearReveal();
+    clearTable();
     if (currentCard) { currentCard.remove(); currentCard = null; }
     currentTopic = null;
     show("play");
@@ -1521,13 +1656,18 @@
     else { renderHome(); show("home"); }
   });
 
-  // Desktop: right arrow or space deals the next card.
+  // Keyboard: arrow keys throw the card that way, space deals, Backspace brings one back.
+  var ARROWS = { ArrowRight: 0, ArrowDown: Math.PI / 2, ArrowLeft: Math.PI, ArrowUp: -Math.PI / 2 };
   document.addEventListener("keydown", function (e) {
-    if (currentScreen !== "play" || !$("favSheet").hidden) return;
+    if (currentScreen !== "play" || !$("favSheet").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT") return;
-    if (e.key === "ArrowRight" || (e.key === " " && tag !== "BUTTON")) { e.preventDefault(); nextBtn.click(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); previousCard(); }
+    if (e.key in ARROWS) {
+      e.preventDefault();
+      if (busy) return;
+      if (isFinished()) showEnd(); else deal(ARROWS[e.key] + rand(-0.25, 0.25));
+    } else if (e.key === " " && tag !== "BUTTON") { e.preventDefault(); nextBtn.click(); }
+    else if (e.key === "Backspace") { e.preventDefault(); previousCard(); }
   });
 
   // ----- Throw a card off the table, in any direction -----
@@ -1694,6 +1834,11 @@
   });
   $("newGameBtn").addEventListener("click", function () { playTap(); randomThree(); savePrefs(); openSetup("game"); });
   $("endHomeBtn").addEventListener("click", function () { playTap(); renderHome(); show("home"); });
+
+  if (WIDE_MQ) {
+    var onWide = function () { if (currentScreen === "home") renderHome(); };
+    if (WIDE_MQ.addEventListener) WIDE_MQ.addEventListener("change", onWide); else if (WIDE_MQ.addListener) WIDE_MQ.addListener(onWide);
+  }
 
   // ---------- INIT ----------
   if (location.hash === "#test") {
