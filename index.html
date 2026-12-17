@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Getting Closer. A conversation game for dates, parties and everyone in between</title>
+<title>Getting Closer. A conversation game for dates, parties and everything in between</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2">
@@ -12,16 +12,16 @@
 <meta name="theme-color" content="#16131c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Getting Closer">
-<meta property="og:description" content="A conversation game for dates, parties and everyone in between.">
+<meta property="og:description" content="A conversation game for dates, parties and everything in between.">
 <meta property="og:url" content="https://imraansafla.github.io/getting-closer/">
-<meta property="og:image" content="https://imraansafla.github.io/getting-closer/og-image.png?v=2">
+<meta property="og:image" content="https://imraansafla.github.io/getting-closer/og-image.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Getting Closer. Things to talk about. For dates, parties and everyone in between.">
+<meta property="og:image:alt" content="Getting Closer. Things to talk about for dates, parties and everything in between.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Getting Closer">
-<meta name="twitter:description" content="A conversation game for dates, parties and everyone in between.">
-<meta name="twitter:image" content="https://imraansafla.github.io/getting-closer/og-image.png?v=2">
+<meta name="twitter:description" content="A conversation game for dates, parties and everything in between.">
+<meta name="twitter:image" content="https://imraansafla.github.io/getting-closer/og-image.png?v=3">
 <style>
   /* Space Grotesk (Latin subset, weights 400 to 700) by Florian Karsten. SIL Open Font License 1.1. Embedded so it works offline. */
   @font-face {
@@ -81,24 +81,30 @@
   .empty-hint { margin: 10px 0 0; font-size: 14px; color: var(--rose); text-align: center; }
 
   /* ================= HOME ================= */
-  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
-  .brand svg { width: 26px; height: 26px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+  .brand svg { width: 34px; height: 34px; }
   .brand path { fill: var(--lime); }
   .fan { position: relative; flex: 1; min-height: 300px; margin: 12px 0 8px; }
-  .fan-card {
-    position: absolute; width: 64%; padding: 18px 20px; border-radius: 20px; color: var(--ink);
+  /* The outer card is positioned, dealt in and dragged. The face inside drifts, so the
+     two never fight over the same transform (that fight caused the judder). */
+  .fan-card { position: absolute; width: 64%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .fan-card.dragging { cursor: grabbing; z-index: 5; }
+  .fan-face {
+    padding: 18px 20px; border-radius: 20px; color: var(--ink);
     font-size: 21px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em;
-    animation: drift 6s ease-in-out infinite;
+    animation: drift 6s ease-in-out infinite; box-shadow: 0 14px 30px -18px rgba(0,0,0,.7);
   }
-  .fan-card small { display: block; font-size: 12px; font-weight: 700; margin-bottom: 8px; opacity: .75; }
-  .fan-card:nth-child(1) { top: 10%; left: 0; --r: -5deg; }
-  .fan-card:nth-child(2) { top: 36%; right: 0; --r: 4deg; animation-delay: -2s; }
-  .fan-card:nth-child(3) { top: 62%; left: 6%; --r: -2deg; animation-delay: -4s; }
+  .fan-face small { display: block; font-size: 12px; font-weight: 700; margin-bottom: 8px; opacity: .75; }
+  .fan-card[data-slot="0"] { top: 10%; left: 0; --r: -5deg; }
+  .fan-card[data-slot="1"] { top: 36%; right: 0; --r: 4deg; }
+  .fan-card[data-slot="2"] { top: 62%; left: 6%; --r: -2deg; }
+  .fan-card[data-slot="1"] .fan-face { animation-delay: -2s; }
+  .fan-card[data-slot="2"] .fan-face { animation-delay: -4s; }
   @keyframes drift {
     0%, 100% { transform: rotate(var(--r)) translateY(0); }
     50% { transform: rotate(calc(var(--r) * -0.4)) translateY(-8px); }
   }
-  .tagline { margin: 0 0 22px; font-size: 18px; line-height: 1.4; color: var(--muted); }
+  .tagline { margin: 0 0 20px; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .home-actions { display: flex; flex-direction: column; gap: 12px; }
   .support { margin: 22px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
   .support a { color: var(--lime); font-weight: 500; }
@@ -144,6 +150,7 @@
   .chip.all { border: 1.5px solid var(--line); background: transparent; color: var(--text); min-height: 34px; min-width: 64px; justify-content: center; font-weight: 700; }
   .chip.all::before { display: none; }
   .group-label { margin-top: 8px; }
+  .setup-foot .empty-hint { margin: 0 0 14px; }
   .setup-foot { position: sticky; bottom: 0; margin: 0 -22px -24px; padding: 12px 22px 24px; background: var(--surface); box-shadow: 0 -18px 24px -12px var(--surface); }
 
   /* ================= PLAY ================= */
@@ -255,7 +262,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fan-card { animation: none; transform: rotate(var(--r)); }
+    .fan-face { animation: none; transform: rotate(var(--r)); }
     .btn, .chip { transition: none; }
   }
 </style>
@@ -270,7 +277,7 @@
       <span>getting closer</span>
     </div>
     <div class="fan" id="fan" aria-hidden="true"></div>
-    <p class="tagline">Things to talk about. For dates, parties and everyone in between.</p>
+    <p class="tagline">Things to talk about for dates, parties and everything in between.</p>
     <div class="home-actions">
       <button class="btn btn-primary" id="justPlayBtn" type="button">Just play</button>
       <button class="btn btn-outline" id="continueBtn" type="button" hidden>Continue game</button>
@@ -301,7 +308,7 @@
         <div class="seg" id="lengthSeg" role="group" aria-labelledby="lengthLabel"></div>
       </div>
       <div class="block">
-        <div class="label-row"><p class="label" id="pickCount">Pick a few</p><button class="chip all" id="allChip" type="button">All</button></div>
+        <div class="label-row"><p class="label" id="pickCount">Pick a few topics</p><button class="chip all" id="allChip" type="button">All</button></div>
         <p class="label group-label">Let's talk</p>
         <div class="chips" id="chipsTalk"></div>
         <p class="label group-label">Let's play</p>
@@ -868,9 +875,16 @@
 
   // ---------- HELPERS ----------
   function $(id) { return document.getElementById(id); }
+  // Typesetting at display time only: straight quotes become curly ones. The topic data
+  // is left exactly as written.
+  function nice(s) {
+    return String(s)
+      .replace(/(^|[\s(\[{\u2014-])"/g, "$1\u201c").replace(/"/g, "\u201d")
+      .replace(/(^|[\s(\[{\u2014-])'/g, "$1\u2018").replace(/'/g, "\u2019");
+  }
   function escapeHtml(s) {
     var d = document.createElement("div");
-    d.textContent = s;
+    d.textContent = nice(s);
     return d.innerHTML;
   }
   function el(tag, cls, html) {
@@ -895,12 +909,13 @@
   }
 
   // ---------- HOME ----------
-  function sampleTopics(n) {
+  function sampleTopics(n, avoidCats) {
     var pool = ALL_TOPICS.filter(function (t) {
       return t.intensity === "e" && t.categoryId !== "whatami" && t.categoryId !== "general" &&
         ALL_IDS.indexOf(t.categoryId) !== -1 && t.text.length < 46;
     });
     var picked = [], cats = {};
+    (avoidCats || []).forEach(function (c) { cats[c] = true; });
     while (picked.length < n && pool.length) {
       var t = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
       if (cats[t.categoryId]) continue;
@@ -910,19 +925,91 @@
     return picked;
   }
 
+  // ----- Home cards: drift on their own, and can be flicked away. A new one deals in. -----
+  function makeFanCard(t, slot) {
+    var c = el("div", "fan-card");
+    c.setAttribute("data-slot", slot);
+    c.setAttribute("data-cat", t.categoryId);
+    var face = el("div", "fan-face", "<small>" + escapeHtml(t.categoryName) + "</small>" + escapeHtml(t.text));
+    face.style.background = colourOf(t.categoryId);
+    c.appendChild(face);
+    wireFan(c);
+    return c;
+  }
+  function fanIn(c, delay) {
+    if (!canAnimate()) return;
+    c.animate([
+      { transform: "translateY(60px) rotate(12deg) scale(.9)", opacity: 0 },
+      { transform: "none", opacity: 1 }
+    ], { duration: 520, delay: delay, easing: "cubic-bezier(.2,1.2,.4,1)", fill: "backwards" });
+  }
+  function shownCats() {
+    return Array.prototype.map.call(document.querySelectorAll(".fan-card"), function (c) { return c.getAttribute("data-cat"); });
+  }
+  function replaceFanCard(old) {
+    var slot = old.getAttribute("data-slot");
+    var t = sampleTopics(1, shownCats())[0];
+    old.remove();
+    if (!t || currentScreen !== "home") return;
+    var c = makeFanCard(t, slot);
+    $("fan").appendChild(c);
+    fanIn(c, 60);
+    setTimeout(playFlip, 260);
+  }
+  function wireFan(c) {
+    var sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, id = null, moved = false;
+    c.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      getAudioContext();
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0; moved = false; t0 = Date.now();
+      try { c.setPointerCapture(id); } catch (err) {}
+      c.classList.add("dragging");
+    });
+    c.addEventListener("pointermove", function (e) {
+      if (id !== e.pointerId) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      if (!moved && Math.sqrt(dx * dx + dy * dy) < 6) return;
+      moved = true;
+      c.style.transform = "translate(" + dx + "px, " + dy + "px) rotate(" + (dx / 14).toFixed(1) + "deg)";
+    });
+    function release(e) {
+      if (id !== e.pointerId) return;
+      id = null;
+      c.classList.remove("dragging");
+      var dist = Math.sqrt(dx * dx + dy * dy), speed = dist / Math.max(1, Date.now() - t0);
+      var from = c.style.transform || "none";
+      c.style.transform = "";
+      if (!moved) {
+        playTap();
+        if (canAnimate()) c.animate([{ transform: "none" }, { transform: "scale(1.06) rotate(-3deg)" }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,1.6,.4,1)" });
+        return;
+      }
+      if (dist > 80 || (dist > 30 && speed > 0.6)) {
+        // Flicked: off it goes, along the direction it was thrown.
+        playThrow();
+        var a = Math.atan2(dy, dx);
+        if (!canAnimate()) { replaceFanCard(c); return; }
+        c.style.pointerEvents = "none";
+        c.animate([
+          { transform: from, opacity: 1 },
+          { transform: "translate(" + (Math.cos(a) * 520).toFixed(0) + "px, " + (Math.sin(a) * 520).toFixed(0) + "px) rotate(" + (dx >= 0 ? 1 : -1) * rand(30, 60) + "deg)", opacity: 0 }
+        ], { duration: 380, easing: "cubic-bezier(.4,0,.8,.6)", fill: "forwards" })
+          .finished.then(function () { replaceFanCard(c); }, function () { replaceFanCard(c); });
+      } else if (canAnimate()) {
+        c.animate([{ transform: from }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,1.5,.4,1)" });
+      }
+    }
+    c.addEventListener("pointerup", release);
+    c.addEventListener("pointercancel", release);
+  }
+
   function renderHome() {
     var fan = $("fan");
     fan.innerHTML = "";
     sampleTopics(3).forEach(function (t, i) {
-      var c = el("div", "fan-card", "<small>" + escapeHtml(t.categoryName) + "</small>" + escapeHtml(t.text));
-      c.style.background = colourOf(t.categoryId);
+      var c = makeFanCard(t, i);
       fan.appendChild(c);
-      if (canAnimate()) {
-        c.animate([
-          { transform: "translateY(60px) rotate(12deg) scale(.9)", opacity: 0 },
-          { transform: "none", opacity: 1 }
-        ], { duration: 520, delay: 80 + i * 110, easing: "cubic-bezier(.2,1.2,.4,1)", fill: "backwards" });
-      }
+      fanIn(c, 80 + i * 110);
     });
     var canContinue = session && session.mode === "game" && !session.ended && session.round > 0;
     $("continueBtn").hidden = !canContinue;
@@ -1030,7 +1117,7 @@
   function chip(cat, on, onClick) {
     var b = el("button", "chip");
     b.type = "button";
-    b.textContent = cat.name;
+    b.textContent = nice(cat.name);
     b.style.setProperty("--c", colourOf(cat.id));
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.addEventListener("click", onClick);
@@ -1053,7 +1140,7 @@
     $("allChip").textContent = everything ? "Clear" : "All";
     $("allChip").setAttribute("aria-label", everything ? "Clear all categories" : "Select all categories");
     var n = pickedCount();
-    $("pickCount").textContent = n ? n + (n === 1 ? " category" : " categories") : "Pick a few";
+    $("pickCount").textContent = n ? n + (n === 1 ? " category" : " categories") : "Pick a few topics";
     var idx = 0;
     [["chipsTalk", TALK_IDS], ["chipsPlay", PLAY_IDS]].forEach(function (pair) {
       var box = $(pair[0]);
