@@ -104,7 +104,13 @@
   .support a { color: var(--lime); font-weight: 500; }
 
   /* ================= SETUP ================= */
-  .setup-title { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
+  .setup-title { margin: 0; flex: 1; min-width: 0; font-size: clamp(20px, 5.9vw, 26px); line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+  .sound-btn { color: var(--muted); }
+  .sound-btn[aria-pressed="false"] { color: var(--text); }
+  .deep { --c: var(--rose); align-self: flex-start; min-height: 46px; padding: 0 16px; font-size: 15px; background: transparent; border: 1.5px dashed var(--rose); color: var(--rose); font-weight: 700; }
+  .deep[aria-pressed="true"] { border-style: solid; border-color: var(--rose); }
+  .deep::before { width: 10px; height: 10px; }
+  .deep-note { margin: 0; font-size: 13px; color: var(--muted); }
   .setup-body { flex: 1; display: flex; flex-direction: column; gap: 22px; padding: 20px 0 16px; }
   .block { display: flex; flex-direction: column; gap: 10px; }
   .add-player { display: flex; gap: 8px; }
@@ -278,6 +284,7 @@
     <div class="topbar">
       <button class="icon-btn" id="setupBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 class="setup-title" id="setupTitle">Who's in?</h1>
+      <button class="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Mute sound"></button>
     </div>
     <div class="setup-body">
       <div class="block" id="playersBlock">
@@ -301,12 +308,8 @@
         <div class="chips" id="chipsPlay"></div>
       </div>
       <div class="block">
-        <p class="label" id="intensityLabel">Deep questions</p>
-        <div class="seg seg-2" id="intensitySeg" role="group" aria-labelledby="intensityLabel"></div>
-      </div>
-      <div class="block">
-        <p class="label" id="soundLabel">Sound</p>
-        <div class="seg seg-2" id="soundSeg" role="group" aria-labelledby="soundLabel"></div>
+        <button class="chip deep" id="deepChip" type="button" aria-pressed="false" aria-describedby="deepNote">Go deeper</button>
+        <p class="deep-note" id="deepNote"></p>
       </div>
     </div>
     <div class="setup-foot">
@@ -959,7 +962,6 @@
     return JSON.stringify([selectedDefault.slice().sort(), selectedOptin.slice().sort(), currentIntensity]);
   }
   var LENGTHS = [{ v: 10, label: "10 rounds" }, { v: 20, label: "20 rounds" }, { v: 0, label: "Endless" }];
-  var INTENSITIES = [{ id: "easy", label: "Off" }, { id: "mix", label: "On" }];
 
   function openSetup(mode) {
     setupMode = mode;
@@ -1040,11 +1042,12 @@
     renderSeg($("lengthSeg"), LENGTHS, function (l) { return l.v === setupLength; }, function (l) {
       setupLength = l.v; savePrefs(); renderSetup(); playTap();
     });
-    renderSeg($("intensitySeg"), INTENSITIES, function (l) { return l.id === currentIntensity; }, function (l) {
-      var changed = currentIntensity !== l.id;
-      currentIntensity = l.id; savePrefs(); renderSetup();
-      if (changed) playPluck(l.id === "mix", 4);
-    });
+    // Go deeper: off deals light cards only, on adds the personal ones.
+    var deep = currentIntensity === "mix";
+    $("deepChip").setAttribute("aria-pressed", deep ? "true" : "false");
+    $("deepChip").textContent = deep ? "Going deeper" : "Go deeper";
+    $("deepNote").textContent = deep ? "Personal questions are in the deck." : "Tap to add more personal questions.";
+    renderSoundBtn();
     // The button says what it will do: All when anything is missing, Clear when everything is in.
     var everything = isEverything();
     $("allChip").textContent = everything ? "Clear" : "All";
@@ -1064,13 +1067,27 @@
         }));
       });
     });
-    renderSeg($("soundSeg"), [{ id: "off", label: "Off" }, { id: "on", label: "On" }], function (o) { return (o.id === "on") === soundEnabled; }, function (o) {
-      soundEnabled = o.id === "on";
-      savePrefs(); renderSetup();
-      if (soundEnabled) { getAudioContext(); playTap(); }
-    });
     updateAvailability();
   }
+
+  var SPEAKER_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  var SPEAKER_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  function renderSoundBtn() {
+    var b = $("soundBtn");
+    b.innerHTML = soundEnabled ? SPEAKER_ON : SPEAKER_OFF;
+    b.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+    b.setAttribute("aria-label", soundEnabled ? "Mute sound" : "Turn sound on");
+  }
+  $("soundBtn").addEventListener("click", function () {
+    soundEnabled = !soundEnabled;
+    savePrefs(); renderSoundBtn();
+    if (soundEnabled) { getAudioContext(); playTap(); }
+  });
+  $("deepChip").addEventListener("click", function () {
+    currentIntensity = currentIntensity === "mix" ? "easy" : "mix";
+    if (currentIntensity === "mix") playHeartbeat(); else playPluck(false, 4);
+    savePrefs(); renderSetup();
+  });
 
   $("allChip").addEventListener("click", function () {
     var clear = isEverything();
