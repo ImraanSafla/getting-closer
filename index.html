@@ -294,15 +294,15 @@
         <div class="seg" id="lengthSeg" role="group" aria-labelledby="lengthLabel"></div>
       </div>
       <div class="block">
-        <p class="label" id="intensityLabel">Deep questions</p>
-        <div class="seg seg-2" id="intensitySeg" role="group" aria-labelledby="intensityLabel"></div>
-      </div>
-      <div class="block">
         <div class="label-row"><p class="label" id="pickCount">Pick a few</p><button class="chip all" id="allChip" type="button">All</button></div>
         <p class="label group-label">Let's talk</p>
         <div class="chips" id="chipsTalk"></div>
         <p class="label group-label">Let's play</p>
         <div class="chips" id="chipsPlay"></div>
+      </div>
+      <div class="block">
+        <p class="label" id="intensityLabel">Deep questions</p>
+        <div class="seg seg-2" id="intensitySeg" role="group" aria-labelledby="intensityLabel"></div>
       </div>
       <div class="block">
         <p class="label" id="soundLabel">Sound</p>
@@ -679,9 +679,9 @@
   // Choices are remembered between visits.
   var selectedDefault = keepKnown(state.prefs.defaults, ALL_IDS) || ALL_IDS.slice();
   var selectedOptin = keepKnown(state.prefs.optin, OPTIN_IDS) || [];
-  // Deep questions on is "mix" (every card), off is "easy" (light cards only). The old
-  // Hard-only setting is gone; saved "hard" becomes "mix".
-  var currentIntensity = state.prefs.intensity === "easy" ? "easy" : "mix";
+  // Deep questions on is "mix" (every card), off is "easy" (light cards only). Off is the
+  // default, and every new deck starts off. The old Hard-only setting is gone.
+  var currentIntensity = state.prefs.intensity === "mix" || state.prefs.intensity === "hard" ? "mix" : "easy";
   var setupPlayers = Array.isArray(state.prefs.players) ? state.prefs.players.filter(function (n) { return typeof n === "string" && n; }).slice(0, 12) : [];
   var setupLength = [10, 20, 0].indexOf(state.prefs.length) !== -1 ? state.prefs.length : 20;
   soundEnabled = state.prefs.muted !== true;
@@ -695,7 +695,7 @@
   }
   function pickedCount() { return selectedDefault.length + selectedOptin.length; }
   // A new deck starts with three random categories: one to talk about, one to play,
-  // one from anywhere. Never a heavy one.
+  // one from anywhere. Never a heavy one. Deep questions start off.
   function randomThree() {
     var picked = {};
     function take(ids) {
@@ -704,6 +704,7 @@
     }
     take(TALK_IDS); take(PLAY_IDS); take(TALK_IDS.concat(PLAY_IDS));
     selectedDefault = []; selectedOptin = [];
+    currentIntensity = "easy"; // Deep questions start off. Someone has to turn them on.
     Object.keys(picked).forEach(function (id) { setSelected(id, true); });
   }
 
@@ -958,7 +959,7 @@
     return JSON.stringify([selectedDefault.slice().sort(), selectedOptin.slice().sort(), currentIntensity]);
   }
   var LENGTHS = [{ v: 10, label: "10 rounds" }, { v: 20, label: "20 rounds" }, { v: 0, label: "Endless" }];
-  var INTENSITIES = [{ id: "mix", label: "On" }, { id: "easy", label: "Off" }];
+  var INTENSITIES = [{ id: "easy", label: "Off" }, { id: "mix", label: "On" }];
 
   function openSetup(mode) {
     setupMode = mode;
@@ -1063,7 +1064,7 @@
         }));
       });
     });
-    renderSeg($("soundSeg"), [{ id: "on", label: "On" }, { id: "off", label: "Off" }], function (o) { return (o.id === "on") === soundEnabled; }, function (o) {
+    renderSeg($("soundSeg"), [{ id: "off", label: "Off" }, { id: "on", label: "On" }], function (o) { return (o.id === "on") === soundEnabled; }, function (o) {
       soundEnabled = o.id === "on";
       savePrefs(); renderSetup();
       if (soundEnabled) { getAudioContext(); playTap(); }
