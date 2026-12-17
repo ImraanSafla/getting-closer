@@ -121,6 +121,7 @@
   .player .icon-btn { width: 36px; height: 36px; background: transparent; color: var(--muted); }
   .players-note { margin: 0; font-size: 14px; color: var(--muted); }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: var(--raise); padding: 5px; border-radius: 16px; }
+  .seg.seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seg button { height: 42px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--muted); transition: background-color .15s ease, color .15s ease; }
   .seg button[aria-pressed="true"] { background: var(--text); color: var(--ink); font-weight: 700; }
   .label-row { display: flex; align-items: center; justify-content: space-between; }
@@ -129,13 +130,14 @@
     min-height: 38px; padding: 0 13px; border-radius: 12px; font-size: 14px; font-weight: 500;
     background: var(--raise-2); color: var(--muted); transition: transform .12s ease, background-color .15s ease, color .15s ease;
   }
+  .chip { display: inline-flex; align-items: center; gap: 8px; }
+  .chip::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; transition: background-color .15s ease; }
   .chip[aria-pressed="true"] { background: var(--c); color: var(--ink); font-weight: 700; }
+  .chip[aria-pressed="true"]::before { background: var(--ink); opacity: .55; }
   .chip:active { transform: scale(.94); }
-  .chip.optin { background: transparent; border: 1.5px solid var(--rose); color: var(--rose); }
-  .chip.optin[aria-pressed="true"] { background: var(--rose); color: var(--ink); }
-  .chip.all { border: 1.5px solid var(--line); background: transparent; color: var(--text); min-height: 34px; }
-  .chip.all[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-  .optin-label { color: var(--rose); margin-top: 6px; }
+  .chip.all { border: 1.5px solid var(--line); background: transparent; color: var(--text); min-height: 34px; min-width: 64px; justify-content: center; font-weight: 700; }
+  .chip.all::before { display: none; }
+  .group-label { margin-top: 8px; }
   .setup-foot { position: sticky; bottom: 0; margin: 0 -22px -24px; padding: 12px 22px 24px; background: var(--surface); box-shadow: 0 -18px 24px -12px var(--surface); }
 
   /* ================= PLAY ================= */
@@ -183,6 +185,7 @@
   .play-actions { display: flex; gap: 10px; }
   .play-actions .icon-btn { width: 60px; height: 60px; border-radius: 16px; background: var(--raise-2); flex-shrink: 0; }
   .play-actions .icon-btn svg { width: 24px; height: 24px; }
+  .card { touch-action: none; }
   #favBtn[aria-pressed="true"] { background: var(--rose); color: var(--ink); }
   #favBtn[aria-pressed="true"] svg path { fill: currentColor; }
 
@@ -222,7 +225,7 @@
     .btn-outline-dark:hover { background: rgba(18,16,23,.08); }
     .icon-btn:hover { background: var(--raise-2); }
     .chip:hover:not([aria-pressed="true"]) { color: var(--text); }
-    .chip.optin:hover:not([aria-pressed="true"]) { background: rgba(255,143,191,.12); }
+    .chip.all:hover { border-color: var(--text); }
     .seg button:hover:not([aria-pressed="true"]) { color: var(--text); }
     .text-btn:hover { color: var(--text); }
     .end-actions .text-btn:hover { color: #000000; }
@@ -295,12 +298,15 @@
         <div class="seg" id="intensitySeg" role="group" aria-labelledby="intensityLabel"></div>
       </div>
       <div class="block">
-        <div class="label-row"><p class="label">Talk about</p><button class="chip all" id="allChip" type="button" aria-pressed="true">All</button></div>
+        <div class="label-row"><p class="label" id="pickCount">Pick a few</p><button class="chip all" id="allChip" type="button">All</button></div>
+        <p class="label group-label">Let's talk</p>
         <div class="chips" id="chipsTalk"></div>
-        <p class="label">Play with</p>
+        <p class="label group-label">Let's play</p>
         <div class="chips" id="chipsPlay"></div>
-        <p class="label optin-label">After dark. Opt in</p>
-        <div class="chips" id="chipsOptin"></div>
+      </div>
+      <div class="block">
+        <p class="label" id="soundLabel">Sound</p>
+        <div class="seg seg-2" id="soundSeg" role="group" aria-labelledby="soundLabel"></div>
       </div>
     </div>
     <div class="setup-foot">
@@ -327,6 +333,7 @@
     </div>
     <p class="empty-hint" id="playHint" hidden>Try widening your categories or changing your intensity.</p>
     <div class="play-actions">
+      <button class="icon-btn" id="backCardBtn" type="button" aria-label="Previous card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button class="icon-btn" id="favBtn" type="button" aria-label="Save to favourites" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
       <button class="btn btn-light" id="nextBtn" type="button">Deal</button>
     </div>
@@ -366,11 +373,12 @@
   function H(t) { return { t: t, i: "h" }; }
 
   // ---------- SHARED AUDIO ----------
-  // One AudioContext, reused for every sound. Mobile sound support was unreliable
-  // (iOS Safari in particular), so sound is desktop-only: real pointer + hover
-  // capability is used as the "not a touch device" signal.
+  // One AudioContext, reused for every sound, on every device. It is created and
+  // resumed inside a tap, which iOS needs. "ambient" asks Safari to follow the
+  // silent switch and to mix with music already playing. Mute lives in deck settings.
   var audioCtx = null;
-  var soundEnabled = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  var soundEnabled = true;
+  try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (e) {}
   function getAudioContext() {
     if (!soundEnabled) return null;
     var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -605,15 +613,31 @@
   });
 
   // ---------- LOOK ----------
+  // Every category has its own colour, loosely matched to its subject.
   var CAT_COLOURS = {
-    comfort: "#ffb547", work: "#6ea8ff", travel: "#5fe3c0", confessions: "#ff5fa2",
-    philosophy: "#b79cff", hottakes: "#ffe55c", roast: "#ff7a59", defend: "#c6f432",
-    eli5: "#8fe8ff", conspiracy: "#9cf5a8", millennial: "#f7a8ff", genz: "#ffd1a3",
-    stocks: "#e4e4ec", whatami: "#ffffff", relationships: "#ff4d6d", controversial: "#ffc2d1",
-    wyr: "#f5e6c8", general: "#e4e4ec"
+    comfort: "#ffc15e",       // warm lamp amber
+    work: "#6ea8ff",          // office blue
+    travel: "#4fe0b0",        // sea green
+    confessions: "#ff5fa2",   // blush pink
+    philosophy: "#b79cff",    // lavender
+    millennial: "#ffb8cc",    // millennial pink
+    genz: "#7ae8ff",          // screen cyan
+    stocks: "#a8e05f",        // money green
+    relationships: "#ff5468", // heart red
+    controversial: "#d98cff", // charged violet
+    hottakes: "#ff9a3d",      // chilli orange
+    roast: "#ff6a5c",         // flame
+    defend: "#c6f432",        // lime
+    eli5: "#ffe55c",          // crayon yellow
+    conspiracy: "#9cf5a8",    // alien green
+    whatami: "#ffffff",       // blank card
+    wyr: "#9fa8ff",           // periwinkle
+    general: "#e4e4ec"
   };
-  var TALK_IDS = ["comfort", "work", "travel", "confessions", "philosophy", "millennial", "genz", "stocks"];
-  var PLAY_IDS = ["hottakes", "roast", "defend", "eli5", "conspiracy", "whatami"];
+  var TALK_IDS = ["comfort", "work", "travel", "confessions", "philosophy", "millennial", "genz", "stocks", "relationships", "controversial"];
+  var PLAY_IDS = ["hottakes", "roast", "defend", "eli5", "conspiracy", "whatami", "wyr"];
+  // Heavier categories are never in the random starting three. Someone has to pick them.
+  var HEAVY_IDS = ["relationships", "controversial"];
   var BRAND_PATH = document.querySelector(".brand path").getAttribute("d");
   var BACK_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="' + BRAND_PATH + '"/></svg>';
   function colourOf(catId) { return CAT_COLOURS[catId] || "#e4e4ec"; }
@@ -658,11 +682,33 @@
   var currentIntensity = ["easy", "mix", "hard"].indexOf(state.prefs.intensity) !== -1 ? state.prefs.intensity : "mix";
   var setupPlayers = Array.isArray(state.prefs.players) ? state.prefs.players.filter(function (n) { return typeof n === "string" && n; }).slice(0, 12) : [];
   var setupLength = [10, 20, 0].indexOf(state.prefs.length) !== -1 ? state.prefs.length : 20;
+  soundEnabled = state.prefs.muted !== true;
+
+  function isSelected(id) { return selectedDefault.indexOf(id) !== -1 || selectedOptin.indexOf(id) !== -1; }
+  function setSelected(id, on) {
+    var optin = OPTIN_IDS.indexOf(id) !== -1;
+    var arr = (optin ? selectedOptin : selectedDefault).filter(function (x) { return x !== id; });
+    if (on) arr.push(id);
+    if (optin) selectedOptin = arr; else selectedDefault = arr;
+  }
+  function pickedCount() { return selectedDefault.length + selectedOptin.length; }
+  // A new deck starts with three random categories: one to talk about, one to play,
+  // one from anywhere. Never a heavy one.
+  function randomThree() {
+    var picked = {};
+    function take(ids) {
+      var p = ids.filter(function (id) { return HEAVY_IDS.indexOf(id) === -1 && !picked[id]; });
+      if (p.length) picked[p[Math.floor(Math.random() * p.length)]] = true;
+    }
+    take(TALK_IDS); take(PLAY_IDS); take(TALK_IDS.concat(PLAY_IDS));
+    selectedDefault = []; selectedOptin = [];
+    Object.keys(picked).forEach(function (id) { setSelected(id, true); });
+  }
 
   function savePrefs() {
     state.prefs = {
       defaults: selectedDefault, optin: selectedOptin, intensity: currentIntensity,
-      players: setupPlayers, length: setupLength
+      players: setupPlayers, length: setupLength, muted: !soundEnabled
     };
     saveState();
   }
@@ -672,7 +718,7 @@
     return {
       mode: mode, players: mode === "game" ? setupPlayers.slice() : [],
       length: mode === "game" ? setupLength : 0,
-      round: 0, favs: [], lastCat: null, current: null, ended: false
+      round: 0, favs: [], lastCat: null, current: null, ended: false, history: []
     };
   }
   var session = (state.session && typeof state.session === "object" && state.session.mode) ? state.session : null;
@@ -680,14 +726,16 @@
     if (!Array.isArray(session.players)) session.players = [];
     if (!Array.isArray(session.favs)) session.favs = [];
     session.round = session.round || 0;
+    if (!Array.isArray(session.history)) session.history = [];
   }
   function saveSession() { state.session = session; saveState(); }
 
   function isAllActive() {
     return ALL_IDS.every(function (id) { return selectedDefault.indexOf(id) !== -1; });
   }
+  function isEverything() { return isAllActive() && OPTIN_IDS.every(function (id) { return selectedOptin.indexOf(id) !== -1; }); }
 
-  // ---------- SOUND (desktop only) ----------
+  // ---------- SOUND ----------
   function tone(type, freq, endFreq, dur, vol, when) {
     var ctx = getAudioContext();
     if (!ctx) return;
@@ -718,6 +766,51 @@
   function playFlip() { try { tone("triangle", 150, 110, 0.1, 0.13, 0); } catch (e) {} }
   function playHeartbeat() {
     try { tone("sine", 95, 57, 0.12, 0.2, 0); tone("sine", 80, 48, 0.14, 0.14, 0.16); } catch (e) {}
+  }
+  // Soft filtered noise: the air a card moves through. up=true sweeps upward.
+  var noiseBuf = null;
+  function whoosh(dur, vol, up, when) {
+    var ctx = getAudioContext();
+    if (!ctx) return;
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var t = ctx.currentTime + (when || 0);
+    var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noiseBuf;
+    f.type = "bandpass"; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(up ? 500 : 2400, t);
+    f.frequency.exponentialRampToValueAtTime(up ? 2400 : 450, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02);
+  }
+  function playThrow() { try { whoosh(0.22 + Math.random() * 0.08, 0.16, false, 0); } catch (e) {} }
+  function playReturn() { try { whoosh(0.26, 0.14, true, 0); tone("triangle", 150, 110, 0.08, 0.1, 0.24); } catch (e) {} }
+  // Big buttons: a bright two-note "let's go".
+  function playGo() {
+    try { tone("triangle", 523, 0, 0.12, 0.09, 0); tone("triangle", 784, 0, 0.22, 0.09, 0.08); tone("sine", 1568, 0, 0.18, 0.025, 0.08); } catch (e) {}
+  }
+  // Small controls: a soft tap.
+  function playTap() { try { tone("sine", 620, 520, 0.05, 0.06, 0); } catch (e) {} }
+  // Category chips pluck a note each, higher on, lower off.
+  function playPluck(on, idx) {
+    var scale = [392, 440, 494, 523, 587, 659, 698, 784, 880];
+    var f = scale[(idx || 0) % scale.length] * (on ? 1 : 0.75);
+    try { tone("triangle", f, 0, 0.14, on ? 0.08 : 0.05, 0); } catch (e) {}
+  }
+  function playSweep(up) {
+    try {
+      var notes = up ? [392, 494, 587, 784] : [587, 494, 392, 294];
+      notes.forEach(function (f, i) { tone("triangle", f, 0, 0.12, 0.06, i * 0.05); });
+    } catch (e) {}
+  }
+  function playFanfare() {
+    try { [523, 659, 784, 1047].forEach(function (f, i) { tone("triangle", f, 0, i === 3 ? 0.5 : 0.14, 0.08, i * 0.1); }); } catch (e) {}
   }
   // Hard only: the "dun, dun, DUNNN" sting.
   function playIntensitySound() {
@@ -851,11 +944,12 @@
   }
 
   $("justPlayBtn").addEventListener("click", function () {
-    getAudioContext();
+    getAudioContext(); playGo();
+    randomThree(); savePrefs();
     leaveHome(function () { openSetup("free"); });
   });
-  $("setupBtn").addEventListener("click", function () { openSetup("game"); });
-  $("continueBtn").addEventListener("click", function () { leaveHome(function () { enterPlay(false); }); });
+  $("setupBtn").addEventListener("click", function () { getAudioContext(); playTap(); randomThree(); savePrefs(); openSetup("game"); });
+  $("continueBtn").addEventListener("click", function () { getAudioContext(); playGo(); leaveHome(function () { enterPlay(false); }); });
 
   // ---------- SETUP ----------
   // "game" sets up a named game, "free" builds the deck before Just play,
@@ -932,8 +1026,8 @@
     });
   }
 
-  function chip(cat, on, optin, onClick) {
-    var b = el("button", "chip" + (optin ? " optin" : ""));
+  function chip(cat, on, onClick) {
+    var b = el("button", "chip");
     b.type = "button";
     b.textContent = cat.name;
     b.style.setProperty("--c", colourOf(cat.id));
@@ -945,50 +1039,54 @@
   function renderSetup() {
     renderPlayers();
     renderSeg($("lengthSeg"), LENGTHS, function (l) { return l.v === setupLength; }, function (l) {
-      setupLength = l.v; savePrefs(); renderSetup();
+      setupLength = l.v; savePrefs(); renderSetup(); playTap();
     });
     renderSeg($("intensitySeg"), INTENSITIES, function (l) { return l.id === currentIntensity; }, function (l) {
       var changed = currentIntensity !== l.id;
       currentIntensity = l.id; savePrefs(); renderSetup();
-      if (changed && l.id === "hard") playIntensitySound();
+      if (changed && l.id === "hard") playIntensitySound(); else if (changed) playTap();
     });
-    $("allChip").setAttribute("aria-pressed", isAllActive() ? "true" : "false");
+    // The button says what it will do: All when anything is missing, Clear when everything is in.
+    var everything = isEverything();
+    $("allChip").textContent = everything ? "Clear" : "All";
+    $("allChip").setAttribute("aria-label", everything ? "Clear all categories" : "Select all categories");
+    var n = pickedCount();
+    $("pickCount").textContent = n ? n + (n === 1 ? " category" : " categories") : "Pick a few";
+    var idx = 0;
     [["chipsTalk", TALK_IDS], ["chipsPlay", PLAY_IDS]].forEach(function (pair) {
       var box = $(pair[0]);
       box.innerHTML = "";
       pair[1].forEach(function (id) {
-        var on = selectedDefault.indexOf(id) !== -1;
-        box.appendChild(chip(CATEGORY_BY_ID[id], on, false, function () {
-          if (on) selectedDefault = selectedDefault.filter(function (x) { return x !== id; });
-          else selectedDefault.push(id);
+        var on = isSelected(id), note = idx++;
+        box.appendChild(chip(CATEGORY_BY_ID[id], on, function () {
+          setSelected(id, !on);
+          if (!on && HEAVY_IDS.indexOf(id) !== -1) playHeartbeat(); else playPluck(!on, note);
           savePrefs(); renderSetup();
         }));
       });
     });
-    var optBox = $("chipsOptin");
-    optBox.innerHTML = "";
-    OPTIN_CATEGORIES.forEach(function (cat) {
-      var on = selectedOptin.indexOf(cat.id) !== -1;
-      optBox.appendChild(chip(cat, on, true, function () {
-        if (on) selectedOptin = selectedOptin.filter(function (x) { return x !== cat.id; });
-        else { selectedOptin.push(cat.id); playHeartbeat(); }
-        savePrefs(); renderSetup();
-      }));
+    renderSeg($("soundSeg"), [{ id: "on", label: "On" }, { id: "off", label: "Off" }], function (o) { return (o.id === "on") === soundEnabled; }, function (o) {
+      soundEnabled = o.id === "on";
+      savePrefs(); renderSetup();
+      if (soundEnabled) { getAudioContext(); playTap(); }
     });
     updateAvailability();
   }
 
-  // All is a plain toggle: deselecting it clears every default category.
   $("allChip").addEventListener("click", function () {
-    selectedDefault = isAllActive() ? [] : ALL_IDS.slice();
+    var clear = isEverything();
+    selectedDefault = clear ? [] : ALL_IDS.slice();
+    selectedOptin = clear ? [] : OPTIN_IDS.slice();
+    playSweep(!clear);
     savePrefs(); renderSetup();
   });
 
   $("setupBack").addEventListener("click", function () {
+    playTap();
     if (setupMode === "deck") backToCards(); else { renderHome(); show("home"); }
   });
   $("startBtn").addEventListener("click", function () {
-    getAudioContext();
+    getAudioContext(); playGo();
     if (setupMode === "deck") { backToCards(); return; }
     session = newSession(setupMode === "free" ? "free" : "game");
     saveSession();
@@ -1111,15 +1209,35 @@
   }
   function remover(n) { return function () { n.remove(); }; }
 
-  // Off the table: flick the old card away in the swipe direction, at a random arc.
-  function throwCard(card, dir) {
+  // Directions are angles in radians: 0 is right, PI/2 is down. Cards can leave any way.
+  function randomAngle() { return Math.random() * Math.PI * 2; }
+
+  // Off the table: flick the old card away along the angle, with a random spin.
+  function throwCard(card, angle) {
+    playThrow();
     if (!canAnimate()) { card.remove(); return Promise.resolve(); }
     var from = card.style.transform || "none";
+    var dist = rand(130, 170), cx = Math.cos(angle), cy = Math.sin(angle);
+    var spin = (cx >= 0 ? 1 : -1) * rand(18, 48);
     var a = card.animate([
       { transform: from, opacity: 1 },
-      { transform: "translate(" + (dir * rand(120, 160)).toFixed(0) + "%, " + rand(-30, 10).toFixed(0) + "%) rotate(" + (dir * rand(20, 50)).toFixed(1) + "deg)", opacity: 0 }
+      { transform: "translate(" + (cx * dist).toFixed(0) + "%, " + (cy * dist).toFixed(0) + "%) rotate(" + spin.toFixed(1) + "deg)", opacity: 0 }
     ], { duration: rand(340, 440), easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
     return a.finished.then(function () { card.remove(); }, function () { card.remove(); });
+  }
+
+  // Back onto the table: the previous card slides in face up from where it went.
+  function returnIn(card, angle) {
+    var tilt = rand(-2.2, 2.2).toFixed(2);
+    card.style.transform = "rotate(" + tilt + "deg)";
+    playReturn();
+    if (!canAnimate()) return Promise.resolve();
+    var cx = Math.cos(angle), cy = Math.sin(angle);
+    return card.animate([
+      { transform: "translate(" + (cx * 140).toFixed(0) + "%, " + (cy * 140).toFixed(0) + "%) rotate(" + ((cx >= 0 ? 1 : -1) * 30) + "deg)", opacity: 0 },
+      { transform: "translate(" + (cx * -4).toFixed(0) + "%, " + (cy * -4).toFixed(0) + "%) rotate(" + (tilt * -1.5).toFixed(1) + "deg)", opacity: 1, offset: 0.75 },
+      { transform: "rotate(" + tilt + "deg)", opacity: 1 }
+    ], { duration: 460, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }).finished;
   }
 
   // Off the deck: rises face down from a random angle, lifts, then flips face up.
@@ -1168,11 +1286,18 @@
     if (opts.still) return Promise.resolve();
     busy = true;
     nextBtn.disabled = true;
-    var p1 = old ? throwCard(old, dir || 1) : Promise.resolve();
-    riffleDeck();
-    shuffleBurst();
-    playRiffle();
-    var p2 = dealIn(card, opts.fast);
+    $("backCardBtn").disabled = true;
+    var angle = dir == null ? randomAngle() : dir;
+    var p1 = old ? throwCard(old, angle) : Promise.resolve();
+    var p2;
+    if (opts.back) {
+      p2 = returnIn(card, angle + Math.PI);
+    } else {
+      riffleDeck();
+      shuffleBurst();
+      playRiffle();
+      p2 = dealIn(card, opts.fast);
+    }
     return Promise.all([p1, p2]).then(done, done);
     function done() { busy = false; updatePlayChrome(); }
   }
@@ -1183,6 +1308,10 @@
     getAudioContext();
     var t = pickTopic(session.lastCat);
     if (!t) { updateAvailability(); return; }
+    if (session.current && session.round > 0) {
+      session.history.push(session.current);
+      if (session.history.length > 30) session.history.shift();
+    }
     session.round += 1;
     session.lastCat = t.categoryId;
     session.current = t.id;
@@ -1194,7 +1323,7 @@
 
   function redeal() {
     if (busy || !session) return;
-    if (!currentTopic || session.round < 1) { deal(1); return; }
+    if (!currentTopic || session.round < 1) { deal(); return; }
     var t = pickTopic(session.lastCat);
     if (!t) { updateAvailability(); return; }
     session.lastCat = t.categoryId;
@@ -1202,7 +1331,35 @@
     state.spins[t.id] = (state.spins[t.id] || 0) + 1;
     state.seen[t.id] = true;
     saveSession();
-    placeCard(t, Math.random() < 0.5 ? -1 : 1);
+    placeCard(t);
+  }
+
+  // Previous card: undoes the last deal, round and turn included. A favourite being
+  // replayed steps back to the card that was dealt before it.
+  function canGoBack() {
+    if (!session || !currentTopic) return false;
+    if (currentTopic.id !== session.current) return !!session.current;
+    return session.history.length > 0;
+  }
+  function previousCard() {
+    if (busy || !canGoBack()) return;
+    getAudioContext();
+    var prevId;
+    if (currentTopic.id !== session.current) {
+      prevId = session.current;
+    } else {
+      prevId = session.history.pop();
+      var undone = session.current;
+      if (state.spins[undone] > 0) state.spins[undone] -= 1;
+      session.round = Math.max(1, session.round - 1);
+      session.current = prevId;
+      session.ended = false;
+    }
+    var t = ALL_TOPICS_BY_ID[prevId];
+    if (!t) { updatePlayChrome(); return; }
+    session.lastCat = t.categoryId;
+    saveSession();
+    placeCard(t, randomAngle(), { back: true });
   }
 
   function enterPlay(fresh) {
@@ -1212,10 +1369,10 @@
     show("play");
     updateAvailability();
     if (!fresh && session.current && ALL_TOPICS_BY_ID[session.current]) {
-      placeCard(ALL_TOPICS_BY_ID[session.current], 1, { still: true });
+      placeCard(ALL_TOPICS_BY_ID[session.current], null, { still: true });
     } else {
       updatePlayChrome();
-      setTimeout(function () { deal(1); }, canAnimate() ? 260 : 0);
+      setTimeout(function () { deal(); }, canAnimate() ? 260 : 0);
     }
   }
 
@@ -1238,6 +1395,7 @@
     $("exitBtn").setAttribute("aria-label", session.mode === "game" ? "End game" : "Home");
     nextBtn.textContent = !currentTopic ? "Deal" : (isFinished() ? "Finish" : "Next card");
     nextBtn.disabled = busy || (!isFinished() && getBuckets().length === 0);
+    $("backCardBtn").disabled = busy || !canGoBack();
     updateFavButton();
     updateFavCount();
   }
@@ -1250,10 +1408,12 @@
     if (currentScreen === "play") nextBtn.disabled = busy || (none && !isFinished());
   }
 
-  nextBtn.addEventListener("click", function () { if (isFinished()) showEnd(); else deal(Math.random() < 0.5 ? -1 : 1); });
-  $("deckBtn").addEventListener("click", function () { openSetup("deck"); });
+  nextBtn.addEventListener("click", function () { if (isFinished()) showEnd(); else deal(); });
+  $("backCardBtn").addEventListener("click", previousCard);
+  $("deckBtn").addEventListener("click", function () { playTap(); openSetup("deck"); });
   $("exitBtn").addEventListener("click", function () {
     if (busy) return;
+    playTap();
     if (session && session.mode === "game") showEnd();
     else { renderHome(); show("home"); }
   });
@@ -1264,27 +1424,28 @@
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT") return;
     if (e.key === "ArrowRight" || (e.key === " " && tag !== "BUTTON")) { e.preventDefault(); nextBtn.click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); previousCard(); }
   });
 
-  // ----- Swipe a card off the table -----
+  // ----- Throw a card off the table, in any direction -----
   function wireSwipe(card) {
-    var startX = 0, startY = 0, dx = 0, dragging = false, pointerId = null, base = "";
+    var startX = 0, startY = 0, dx = 0, dy = 0, dragging = false, pointerId = null, base = "";
     card.addEventListener("pointerdown", function (e) {
       if (busy || card !== currentCard || e.target.closest("button")) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      pointerId = e.pointerId; startX = e.clientX; startY = e.clientY; dx = 0; dragging = false;
+      pointerId = e.pointerId; startX = e.clientX; startY = e.clientY; dx = 0; dy = 0; dragging = false;
       base = card.style.transform || "";
     });
     card.addEventListener("pointermove", function (e) {
       if (pointerId !== e.pointerId) return;
       var mx = e.clientX - startX, my = e.clientY - startY;
       if (!dragging) {
-        if (Math.abs(mx) < 8 || Math.abs(mx) < Math.abs(my)) return;
+        if (Math.sqrt(mx * mx + my * my) < 8) return;
         dragging = true;
         try { card.setPointerCapture(pointerId); } catch (err) {}
       }
-      dx = mx;
-      card.style.transform = "translate(" + dx + "px, " + Math.abs(dx) * -0.06 + "px) rotate(" + dx / 18 + "deg)";
+      dx = mx; dy = my;
+      card.style.transform = "translate(" + dx + "px, " + dy + "px) rotate(" + dx / 18 + "deg)";
     });
     function release(e) {
       if (pointerId !== e.pointerId) return;
@@ -1292,9 +1453,9 @@
       if (!dragging) return;
       dragging = false;
       var canGo = !busy && (isFinished() || getBuckets().length > 0);
-      if (Math.abs(dx) > 90 && canGo) {
+      if (Math.sqrt(dx * dx + dy * dy) > 90 && canGo) {
         if (isFinished()) { card.style.transform = base; showEnd(); return; }
-        deal(dx > 0 ? 1 : -1);
+        deal(Math.atan2(dy, dx));
       } else {
         var from = card.style.transform;
         card.style.transform = base;
@@ -1324,6 +1485,7 @@
     var idx = state.favourites.indexOf(id);
     if (idx !== -1) {
       state.favourites.splice(idx, 1);
+      playTap();
       if (session) session.favs = session.favs.filter(function (f) { return f !== id; });
     } else {
       state.favourites.push(id);
@@ -1357,7 +1519,7 @@
       open.addEventListener("click", function () {
         closeFavs();
         if (busy) return;
-        placeCard(t, 1, { replay: true });
+        placeCard(t, null, { replay: true });
       });
       var rm = el("button", "icon-btn", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>');
       rm.type = "button";
@@ -1385,7 +1547,7 @@
     $("favClose").focus();
   }
   function closeFavs() { $("favSheet").hidden = true; $("favListBtn").focus(); }
-  $("favListBtn").addEventListener("click", openFavs);
+  $("favListBtn").addEventListener("click", function () { playTap(); openFavs(); });
   $("favClose").addEventListener("click", closeFavs);
   $("favScrim").addEventListener("click", closeFavs);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("favSheet").hidden) closeFavs(); });
@@ -1414,9 +1576,11 @@
       }
     });
     show("end");
+    playFanfare();
   }
 
   $("againBtn").addEventListener("click", function () {
+    playGo();
     var players = session ? session.players.slice() : [];
     var length = session ? session.length : setupLength;
     session = newSession("game");
@@ -1425,8 +1589,8 @@
     saveSession();
     enterPlay(true);
   });
-  $("newGameBtn").addEventListener("click", function () { openSetup("game"); });
-  $("endHomeBtn").addEventListener("click", function () { renderHome(); show("home"); });
+  $("newGameBtn").addEventListener("click", function () { playTap(); randomThree(); savePrefs(); openSetup("game"); });
+  $("endHomeBtn").addEventListener("click", function () { playTap(); renderHome(); show("home"); });
 
   // ---------- INIT ----------
   if (location.hash === "#test") {
