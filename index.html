@@ -154,19 +154,6 @@
   .chip.all { border: 1.5px solid var(--line); background: transparent; color: var(--text); min-height: 34px; min-width: 64px; justify-content: center; font-weight: 700; }
   .chip.all::before { display: none; }
   .group-label { margin-top: 8px; }
-  /* The 36 Questions, featured above the groups */
-  .feature {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; margin: 6px 0 4px;
-    padding: 14px 16px; border-radius: 16px; text-align: left; background: var(--raise-2); color: var(--text);
-    transition: transform .12s ease, background-color .15s ease, color .15s ease;
-  }
-  .feature-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
-  .feature-title::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
-  .feature-note { font-size: 14px; line-height: 1.35; color: var(--muted); }
-  .feature[aria-pressed="true"] { background: var(--c); color: var(--ink); }
-  .feature[aria-pressed="true"] .feature-note { color: var(--ink); opacity: .75; }
-  .feature[aria-pressed="true"] .feature-title::before { background: var(--ink); opacity: .55; }
-  .feature:active { transform: scale(.98); }
   .chip.deep:disabled { opacity: .45; }
   .restart-btn { display: block; margin: 6px auto -6px; }
   .setup-foot .empty-hint { margin: 0 0 14px; }
@@ -273,7 +260,6 @@
     .icon-btn:hover { background: var(--raise-2); }
     .chip:hover:not([aria-pressed="true"]) { color: var(--text); }
     .chip.all:hover { border-color: var(--text); }
-    .feature:hover:not([aria-pressed="true"]) { background: #352f40; }
     .seg button:hover:not([aria-pressed="true"]) { color: var(--text); }
     .text-btn:hover { color: var(--text); }
     .end-actions .text-btn:hover { color: #000000; }
@@ -388,7 +374,6 @@
       </div>
       <div class="block">
         <div class="label-row"><p class="label" id="pickCount">Pick a few topics</p><button class="chip all" id="allChip" type="button">All</button></div>
-        <button class="feature" id="q36Feature" type="button" aria-pressed="false"><span class="feature-title">The 36 Questions</span><span class="feature-note">The famous questions for getting close. Dealt in order. About 45 minutes.</span></button>
         <p class="label group-label">Let's play</p>
         <div class="chips" id="chipsPlay"></div>
         <p class="label group-label">Get to know</p>
@@ -894,10 +879,8 @@
     return q && !q.ended && q.current ? q : null;
   }
   function isQ36Only() { return pickedCount() === 1 && isSelected(Q36_ID); }
-  // The deck you had before tapping the featured line, so tapping it again brings it back.
-  var preQ36 = null;
+  // Continuing a run from home makes The 36 Questions the whole deck again.
   function pickOnlyQ36() {
-    if (!isQ36Only()) preQ36 = [selectedDefault.slice(), selectedOptin.slice()];
     selectedDefault = []; selectedOptin = [];
     setSelected(Q36_ID, true);
   }
@@ -1346,8 +1329,6 @@
     // The 36 Questions on its own is a guided run: always all three sets, always 36.
     var q36Only = isQ36Only();
     var resume = q36Only && setupMode !== "deck" ? q36Unfinished() : null;
-    $("q36Feature").style.setProperty("--c", colourOf(Q36_ID));
-    $("q36Feature").setAttribute("aria-pressed", q36Only ? "true" : "false");
     $("lengthBlock").hidden = setupMode !== "game" || q36Only;
     $("startBtn").textContent = setupMode === "deck" ? "Back to the cards" :
       (q36Only ? (resume ? (resume.round ? "Pick up at question " + resume.round : "Pick up where you left off") : "Start the 36 Questions") :
@@ -1399,18 +1380,6 @@
   $("deepChip").addEventListener("click", function () {
     currentIntensity = currentIntensity === "mix" ? "easy" : "mix";
     if (currentIntensity === "mix") playHeartbeat(); else playPluck(false, 4);
-    savePrefs(); renderSetup();
-  });
-
-  $("q36Feature").addEventListener("click", function () {
-    if (isQ36Only()) {
-      if (preQ36) { selectedDefault = preQ36[0]; selectedOptin = preQ36[1]; } else setSelected(Q36_ID, false);
-      preQ36 = null;
-      playPluck(false, 3);
-    } else {
-      pickOnlyQ36();
-      playHeartbeat();
-    }
     savePrefs(); renderSetup();
   });
 
