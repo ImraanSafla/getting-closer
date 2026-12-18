@@ -212,6 +212,7 @@
   .gaze-time { display: block; margin-bottom: 8px; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .gaze.running .reveal-btn { display: none; }
   .gaze.running .gaze-run { display: block; }
+  .count-num { display: block; font-size: clamp(64px, 20vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
   .card-front.revealing .reveal-word, .card-front.revealing .reveal-timer { display: block; }
   .play-actions { display: flex; gap: 10px; }
   .play-actions .icon-btn { width: 60px; height: 60px; border-radius: 16px; background: var(--raise-2); flex-shrink: 0; }
@@ -454,6 +455,10 @@
 
   function E(t) { return { t: t, i: "e" }; }
   function H(t) { return { t: t, i: "h" }; }
+  // Action cards, always light: T runs a timer of so many seconds, C counts down 3, 2, 1
+  // so everyone answers at once.
+  function T(t, secs) { return { t: t, i: "e", s: secs }; }
+  function C(t) { return { t: t, i: "e", c: true }; }
 
   // ---------- SHARED AUDIO ----------
   // One AudioContext, reused for every sound, on every device. It is created and
@@ -610,6 +615,21 @@
       E("Souvenir"), E("Echo"), E("Anchor"), E("Detour"), E("Loophole"), E("Threshold"), E("Milestone"),
       E("Suitcase"), E("Doormat"), E("Recipe"), E("Alibi"), E("Sequel"), E("Déjà vu"), E("Karma"),
       E("Gravity"), E("Thermostat"), E("Escalator"), E("Backbone")
+    ]},
+    { id: "face", emoji: "🪞", name: "Face to face", topics: [
+      T("Mirror each other's hands for one minute. One leads, the other follows. Swap halfway.", 60),
+      T("Draw each other's portrait without looking at the paper. You have one minute.", 60),
+      C("Say a word at the same time. Keep going until you both say the same one."),
+      C("Describe each other in three words. Both at once."),
+      T("Mirror each other's faces for 30 seconds. No laughing.", 30),
+      T("Draw the place you first met, then compare.", 60),
+      E("Draw a house together, one line each, without talking."),
+      E("Close your eyes and describe the other person's face from memory."),
+      C("Say your favourite thing about the other person. Both at once."),
+      E("Count to 20 together, one number at a time, in no set order. If you speak at once, start again."),
+      C("Guess what the other person would order at a restaurant. Both at once."),
+      T("Draw each other as an animal. You have one minute.", 60),
+      C("Point at the thing in the room that's most like the other person.")
     ]}
   ];
 
@@ -695,7 +715,9 @@
         text: topic.t,
         categoryId: cat.id,
         categoryName: cat.name,
-        intensity: topic.i
+        intensity: topic.i,
+        timer: topic.s || 0,
+        count: !!topic.c
       };
       ALL_TOPICS.push(t);
       ALL_TOPICS_BY_ID[t.id] = t;
@@ -759,13 +781,14 @@
     conspiracy: "#9cf5a8",    // alien green
     whatami: "#ffffff",       // blank card
     wyr: "#9fa8ff",           // periwinkle
+    face: "#38d6d0",          // mirror teal
     general: "#e4e4ec"
   };
   // Three groups on the deck builder. KNOW and CLOSER together are the talk categories.
   var KNOW_IDS = ["story", "comfort", "work", "travel", "millennial", "genz", "stocks"];
   var CLOSER_IDS = ["relationships", "controversial", "confessions", "philosophy"];
   var TALK_IDS = KNOW_IDS.concat(CLOSER_IDS);
-  var PLAY_IDS = ["hottakes", "roast", "defend", "eli5", "conspiracy", "whatami", "wyr"];
+  var PLAY_IDS = ["face", "hottakes", "roast", "defend", "eli5", "conspiracy", "whatami", "wyr"];
   // Heavier categories are never in the random starting three. Someone has to pick them.
   var HEAVY_IDS = ["relationships", "controversial"];
   var BRAND_PATH = document.querySelector(".brand path").getAttribute("d");
@@ -1477,6 +1500,65 @@
     if (front) front.classList.remove("revealing");
   }
 
+  // ----- Action cards: a timer to run, or a 3, 2, 1 so everyone answers at once -----
+  // Both use gazeTimer, so clearReveal() stops them whenever a new card is placed.
+  function fmtTime(secs) { return Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2); }
+  function timerHtml(secs, label) {
+    return '<div class="gaze"><button class="reveal-btn" type="button">' + label + "</button>" +
+      '<div class="gaze-run"><span class="gaze-time">' + fmtTime(secs) + '</span><div class="reveal-timer"><div class="reveal-timer-fill"></div></div></div></div>';
+  }
+  function wireTimer(front, secs, doneText) {
+    front.querySelector(".gaze .reveal-btn").addEventListener("click", function () {
+      clearReveal();
+      getAudioContext(); playTap();
+      var box = front.querySelector(".gaze");
+      var fill = box.querySelector(".reveal-timer-fill"), time = box.querySelector(".gaze-time");
+      var end = Date.now() + secs * 1000;
+      box.classList.add("running");
+      fill.style.transition = "none";
+      fill.style.width = "100%";
+      void fill.offsetWidth; // restart the drain
+      fill.style.transition = "width " + secs + "s linear";
+      fill.style.width = "0%";
+      var tick = function () {
+        var left = Math.max(0, end - Date.now());
+        time.textContent = fmtTime(Math.ceil(left / 1000));
+        if (!left) {
+          clearInterval(gazeTimer); gazeTimer = null;
+          fill.style.transition = "none"; fill.style.width = "0%";
+          time.textContent = doneText;
+          playChime();
+        }
+      };
+      tick();
+      gazeTimer = setInterval(tick, 250);
+    });
+  }
+  function countHtml() {
+    return '<div class="gaze"><button class="reveal-btn" type="button">Count down</button>' +
+      '<div class="gaze-run"><span class="count-num">3</span></div></div>';
+  }
+  function wireCount(front) {
+    front.querySelector(".gaze .reveal-btn").addEventListener("click", function () {
+      clearReveal();
+      getAudioContext();
+      var box = front.querySelector(".gaze"), num = box.querySelector(".count-num"), n = 3;
+      box.classList.add("running");
+      var showNum = function (text) {
+        num.textContent = text;
+        if (canAnimate()) num.animate([{ transform: "scale(1.5)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,1.2,.4,1)" });
+      };
+      showNum(n); playTap();
+      gazeTimer = setInterval(function () {
+        n -= 1;
+        if (n > 0) { showNum(n); playTap(); return; }
+        clearInterval(gazeTimer); gazeTimer = null;
+        showNum("Now!");
+        playChime();
+      }, 900);
+    });
+  }
+
   function buildCard(t, isReplay, replayLabel) {
     var card = el("div", "card");
     card.setAttribute("data-id", t.id);
@@ -1512,35 +1594,9 @@
       front.innerHTML = head +
         '<p class="card-text' + (sp.text.length > 70 ? " long" : (sp.text.length < 10 ? " big" : "")) + '">' + escapeHtml(sp.text) + "</p>" +
         (sp.note ? '<p class="card-note">' + escapeHtml(sp.note) + "</p>" : "") +
-        (sp.gaze ? '<div class="gaze"><button class="reveal-btn" type="button">Start the four minutes</button>' +
-          '<div class="gaze-run"><span class="gaze-time">4:00</span><div class="reveal-timer"><div class="reveal-timer-fill"></div></div></div></div>' : "") +
+        (sp.gaze ? timerHtml(GAZE_MS / 1000, "Start the four minutes") : "") +
         '<div class="card-foot"><span></span><span></span></div>';
-      if (sp.gaze) {
-        front.querySelector(".gaze .reveal-btn").addEventListener("click", function () {
-          clearReveal();
-          getAudioContext(); playTap();
-          var box = front.querySelector(".gaze");
-          var fill = box.querySelector(".reveal-timer-fill"), time = box.querySelector(".gaze-time");
-          var end = Date.now() + GAZE_MS;
-          box.classList.add("running");
-          fill.style.transition = "none";
-          fill.style.width = "100%";
-          void fill.offsetWidth; // restart the drain
-          fill.style.transition = "width " + GAZE_MS / 1000 + "s linear";
-          fill.style.width = "0%";
-          var tick = function () {
-            var left = Math.max(0, end - Date.now()), secs = Math.ceil(left / 1000);
-            time.textContent = Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
-            if (!left) {
-              clearInterval(gazeTimer); gazeTimer = null;
-              time.textContent = "That's four minutes.";
-              playChime();
-            }
-          };
-          tick();
-          gazeTimer = setInterval(tick, 250);
-        });
-      }
+      if (sp.gaze) wireTimer(front, GAZE_MS / 1000, "That's four minutes.");
     } else {
       var spins = state.spins[t.id] || 0;
       var note = t.categoryId === "controversial" && t.intensity === "h" ? '<p class="card-note">Be kind to each other.</p>' : "";
@@ -1549,8 +1605,11 @@
       if (inRun) head = '<div class="card-head"><span>' + escapeHtml(t.categoryName) + "</span></div>";
       front.innerHTML = head +
         '<p class="card-text' + (t.text.length > 70 ? " long" : "") + '">' + escapeHtml(t.text) + "</p>" + note +
+        (t.timer ? timerHtml(t.timer, "Start the timer") : (t.count ? countHtml() : "")) +
         '<div class="card-foot"><span>' + footLeft + "</span><span>" +
         (next ? "Next: " + escapeHtml(next) : "") + "</span></div>";
+      if (t.timer) wireTimer(front, t.timer, "Time's up.");
+      else if (t.count) wireCount(front);
     }
     inner.appendChild(front);
     inner.appendChild(back);
