@@ -154,6 +154,21 @@
   .chip.all { border: 1.5px solid var(--line); background: transparent; color: var(--text); min-height: 34px; min-width: 64px; justify-content: center; font-weight: 700; }
   .chip.all::before { display: none; }
   .group-label { margin-top: 8px; }
+  /* The 36 Questions, featured above the groups */
+  .feature {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; margin: 6px 0 4px;
+    padding: 14px 16px; border-radius: 16px; text-align: left; background: var(--raise-2); color: var(--text);
+    transition: transform .12s ease, background-color .15s ease, color .15s ease;
+  }
+  .feature-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
+  .feature-title::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+  .feature-note { font-size: 14px; line-height: 1.35; color: var(--muted); }
+  .feature[aria-pressed="true"] { background: var(--c); color: var(--ink); }
+  .feature[aria-pressed="true"] .feature-note { color: var(--ink); opacity: .75; }
+  .feature[aria-pressed="true"] .feature-title::before { background: var(--ink); opacity: .55; }
+  .feature:active { transform: scale(.98); }
+  .chip.deep:disabled { opacity: .45; }
+  .restart-btn { display: block; margin: 6px auto -6px; }
   .setup-foot .empty-hint { margin: 0 0 14px; }
   .setup-foot { position: sticky; bottom: 0; margin: 0 -22px -24px; padding: 12px 22px 24px; background: var(--surface); box-shadow: 0 -18px 24px -12px var(--surface); }
 
@@ -189,6 +204,7 @@
   .pill { padding: 4px 10px; border-radius: 10px; background: var(--ink); color: var(--c); font-size: 13px; }
   .card-text { margin: auto 0; padding: 16px 0; font-size: clamp(28px, 8.6vw, 38px); line-height: 1.08; font-weight: 700; letter-spacing: -0.015em; }
   .card-text.long { font-size: clamp(22px, 6.4vw, 28px); line-height: 1.15; }
+  .card-text.big { font-size: clamp(64px, 20vw, 96px); line-height: .95; letter-spacing: -0.03em; }
   .card-note { margin: -6px 0 14px; font-size: 15px; font-weight: 700; }
   .card-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 500; min-height: 18px; }
   /* What Am I? */
@@ -198,6 +214,14 @@
   .reveal-timer { display: none; height: 6px; border-radius: 3px; background: rgba(18,16,23,.15); overflow: hidden; margin-bottom: 14px; }
   .reveal-timer-fill { height: 100%; width: 100%; background: var(--ink); }
   .card-front.revealing .reveal-instruction, .card-front.revealing .reveal-btn { display: none; }
+  /* The four-minute look at the end of the 36 Questions */
+  .gaze { margin: 0 0 18px; }
+  .gaze .reveal-btn { margin: 0; }
+  .gaze-run { display: none; }
+  .gaze-run .reveal-timer { display: block; margin: 0; }
+  .gaze-time { display: block; margin-bottom: 8px; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gaze.running .reveal-btn { display: none; }
+  .gaze.running .gaze-run { display: block; }
   .card-front.revealing .reveal-word, .card-front.revealing .reveal-timer { display: block; }
   .play-actions { display: flex; gap: 10px; }
   .play-actions .icon-btn { width: 60px; height: 60px; border-radius: 16px; background: var(--raise-2); flex-shrink: 0; }
@@ -249,6 +273,7 @@
     .icon-btn:hover { background: var(--raise-2); }
     .chip:hover:not([aria-pressed="true"]) { color: var(--text); }
     .chip.all:hover { border-color: var(--text); }
+    .feature:hover:not([aria-pressed="true"]) { background: #352f40; }
     .seg button:hover:not([aria-pressed="true"]) { color: var(--text); }
     .text-btn:hover { color: var(--text); }
     .end-actions .text-btn:hover { color: #000000; }
@@ -334,6 +359,7 @@
     <div class="home-actions">
       <button class="btn btn-primary" id="justPlayBtn" type="button">Just play</button>
       <button class="btn btn-outline" id="continueBtn" type="button" hidden>Continue game</button>
+      <button class="btn btn-outline" id="continueQ36Btn" type="button" hidden>Continue the 36 Questions</button>
       <button class="btn btn-secondary" id="setupBtn" type="button">Set up a game</button>
     </div>
     <p class="support">Enjoying Getting Closer? <a href="https://ko-fi.com/imraan97" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p>
@@ -362,6 +388,7 @@
       </div>
       <div class="block">
         <div class="label-row"><p class="label" id="pickCount">Pick a few topics</p><button class="chip all" id="allChip" type="button">All</button></div>
+        <button class="feature" id="q36Feature" type="button" aria-pressed="false"><span class="feature-title">The 36 Questions</span><span class="feature-note">The famous questions for getting close. Dealt in order. About 45 minutes.</span></button>
         <p class="label group-label">Let's play</p>
         <div class="chips" id="chipsPlay"></div>
         <p class="label group-label">Get to know</p>
@@ -377,6 +404,7 @@
     <div class="setup-foot">
       <p class="empty-hint" id="setupHint" hidden>Pick a category or two to deal from.</p>
       <button class="btn btn-primary" id="startBtn" type="button">Start game</button>
+      <button class="text-btn restart-btn" id="restartQ36Btn" type="button" hidden>Start again from question 1</button>
     </div>
   </section>
 
@@ -680,6 +708,37 @@
     ALL_TOPICS_BY_ID[t.id] = t;
   });
 
+  // ---------- THE 36 QUESTIONS, IN ORDER ----------
+  // When The 36 Questions is the only category, it runs as a guided set: an intro,
+  // questions 1 to 36 with a short card before Sets II and III, then the four-minute
+  // look. The extra cards live in ALL_TOPICS_BY_ID, so Previous card and the table can
+  // find them, but never in ALL_TOPICS, so they are never dealt at random.
+  var Q36_ID = "relationships";
+  var Q36_SPECIAL = {
+    "q36-intro": { text: "Take turns answering each question. Both of you answer, one goes first.", note: "It takes about 45 minutes. Don't rush." },
+    "q36-set2": { text: "Set II", note: "A little more personal." },
+    "q36-set3": { text: "Set III", note: "The deep end." },
+    "q36-gaze": { text: "Look into each other's eyes for four minutes without talking.", note: "", gaze: true }
+  };
+  var Q36_SEQ = ["q36-intro"];
+  for (var qi = 0; qi < 36; qi++) {
+    if (qi === 12) Q36_SEQ.push("q36-set2");
+    if (qi === 24) Q36_SEQ.push("q36-set3");
+    Q36_SEQ.push(Q36_ID + "-" + qi);
+  }
+  Q36_SEQ.push("q36-gaze");
+  Object.keys(Q36_SPECIAL).forEach(function (id) {
+    ALL_TOPICS_BY_ID[id] = { id: id, text: Q36_SPECIAL[id].text, categoryId: Q36_ID, categoryName: CATEGORY_BY_ID[Q36_ID].name, intensity: "e" };
+  });
+  function isQ36Special(id) { return !!Q36_SPECIAL[id]; }
+  // How many questions are done once this card is on the table: 0 at the intro, 12 at Set II.
+  function q36Num(id) {
+    var i = Q36_SEQ.indexOf(id), n = 0;
+    for (var k = 0; k <= i; k++) if (!Q36_SPECIAL[Q36_SEQ[k]]) n++;
+    return n;
+  }
+  function q36Label(n) { return (n <= 12 ? "Set I" : (n <= 24 ? "Set II" : "Set III")) + ". Question " + n + " of 36"; }
+
   // ---------- LOOK ----------
   // Every category has its own colour, loosely matched to its subject.
   var CAT_COLOURS = {
@@ -797,14 +856,39 @@
       round: 0, favs: [], lastCat: null, current: null, ended: false, history: []
     };
   }
-  var session = (state.session && typeof state.session === "object" && state.session.mode) ? state.session : null;
-  if (session) {
-    if (!Array.isArray(session.players)) session.players = [];
-    if (!Array.isArray(session.favs)) session.favs = [];
-    session.round = session.round || 0;
-    if (!Array.isArray(session.history)) session.history = [];
+  // A guided 36 Questions run is the same shape with q36: true. It is saved in its own
+  // slot, state.q36, so a normal game in between doesn't lose your place.
+  function newQ36Session(mode) {
+    var s = newSession(mode);
+    s.q36 = true; s.length = 0;
+    return s;
   }
-  function saveSession() { state.session = session; saveState(); }
+  function fixSession(s) {
+    if (!Array.isArray(s.players)) s.players = [];
+    if (!Array.isArray(s.favs)) s.favs = [];
+    s.round = s.round || 0;
+    if (!Array.isArray(s.history)) s.history = [];
+  }
+  var session = (state.session && typeof state.session === "object" && state.session.mode) ? state.session : null;
+  if (session) fixSession(session);
+  if (state.q36 && (typeof state.q36 !== "object" || !state.q36.q36 || !state.q36.mode)) delete state.q36;
+  if (state.q36) fixSession(state.q36);
+  function saveSession() {
+    if (session.q36) state.q36 = session; else state.session = session;
+    saveState();
+  }
+  function q36Unfinished() {
+    var q = state.q36;
+    return q && !q.ended && q.current ? q : null;
+  }
+  function isQ36Only() { return pickedCount() === 1 && isSelected(Q36_ID); }
+  // The deck you had before tapping the featured line, so tapping it again brings it back.
+  var preQ36 = null;
+  function pickOnlyQ36() {
+    if (!isQ36Only()) preQ36 = [selectedDefault.slice(), selectedOptin.slice()];
+    selectedDefault = []; selectedOptin = [];
+    setSelected(Q36_ID, true);
+  }
 
   function isAllActive() {
     return ALL_IDS.every(function (id) { return selectedDefault.indexOf(id) !== -1; });
@@ -839,6 +923,7 @@
       }
     } catch (e) {}
   }
+  function playChime() { try { tone("sine", 660, 660, 1.2, 0.12, 0); tone("sine", 990, 990, 1.4, 0.07, 0.2); } catch (e) {} }
   function playFlip() { try { tone("triangle", 150, 110, 0.1, 0.13, 0); } catch (e) {} }
   function playHeartbeat() {
     try { tone("sine", 95, 57, 0.12, 0.2, 0); tone("sine", 80, 48, 0.14, 0.14, 0.16); } catch (e) {}
@@ -1116,11 +1201,15 @@
       fan.appendChild(c);
       fanIn(c, 80 + i * 110);
     });
-    var canContinue = session && session.mode === "game" && !session.ended && session.round > 0;
+    var normal = state.session && state.session.mode ? state.session : null;
+    var canContinue = normal && normal.mode === "game" && !normal.ended && normal.round > 0;
     $("continueBtn").hidden = !canContinue;
     if (canContinue) {
-      $("continueBtn").textContent = "Continue game (" + session.round + (session.length ? " of " + session.length : "") + ")";
+      $("continueBtn").textContent = "Continue game (" + normal.round + (normal.length ? " of " + normal.length : "") + ")";
     }
+    var q = q36Unfinished();
+    $("continueQ36Btn").hidden = !q;
+    if (q) $("continueQ36Btn").textContent = "Continue the 36 Questions" + (q.round ? " (" + q.round + " of 36)" : "");
   }
 
   // Fan cards fly off before leaving home.
@@ -1143,7 +1232,17 @@
     leaveHome(function () { openSetup("free"); });
   });
   $("setupBtn").addEventListener("click", function () { getAudioContext(); playTap(); randomThree(); savePrefs(); openSetup("game"); });
-  $("continueBtn").addEventListener("click", function () { getAudioContext(); playGo(); leaveHome(function () { enterPlay(false); }); });
+  $("continueBtn").addEventListener("click", function () {
+    getAudioContext(); playGo();
+    session = state.session; fixSession(session);
+    leaveHome(function () { enterPlay(false); });
+  });
+  $("continueQ36Btn").addEventListener("click", function () {
+    getAudioContext(); playGo();
+    session = state.q36;
+    pickOnlyQ36(); savePrefs();
+    leaveHome(function () { enterPlay(false); });
+  });
 
   // ---------- SETUP ----------
   // "game" sets up a named game, "free" builds the deck before Just play,
@@ -1160,8 +1259,6 @@
     deckSnapshot = deckKey();
     $("setupTitle").textContent = mode === "game" ? "Who's in?" : (mode === "free" ? "Build your card deck" : "Your deck");
     $("playersBlock").hidden = mode !== "game";
-    $("lengthBlock").hidden = mode !== "game";
-    $("startBtn").textContent = mode === "game" ? "Start game" : (mode === "free" ? "Deal the cards" : "Back to the cards");
     renderSetup();
     show("setup");
   }
@@ -1234,11 +1331,23 @@
     renderSeg($("lengthSeg"), LENGTHS, function (l) { return l.v === setupLength; }, function (l) {
       setupLength = l.v; savePrefs(); renderSetup(); playTap();
     });
+    // The 36 Questions on its own is a guided run: always all three sets, always 36.
+    var q36Only = isQ36Only();
+    var resume = q36Only && setupMode !== "deck" ? q36Unfinished() : null;
+    $("q36Feature").style.setProperty("--c", colourOf(Q36_ID));
+    $("q36Feature").setAttribute("aria-pressed", q36Only ? "true" : "false");
+    $("lengthBlock").hidden = setupMode !== "game" || q36Only;
+    $("startBtn").textContent = setupMode === "deck" ? "Back to the cards" :
+      (q36Only ? (resume ? (resume.round ? "Pick up at question " + resume.round : "Pick up where you left off") : "Start the 36 Questions") :
+      (setupMode === "game" ? "Start game" : "Deal the cards"));
+    $("restartQ36Btn").hidden = !resume;
     // Go deeper: off deals light cards only, on adds the personal ones.
     var deep = currentIntensity === "mix";
+    $("deepChip").disabled = q36Only;
     $("deepChip").setAttribute("aria-pressed", deep ? "true" : "false");
     $("deepChip").textContent = deep ? "Going deeper" : "Go deeper";
-    $("deepNote").textContent = deep ? "Personal questions are in the deck." : "Tap to add more personal questions.";
+    $("deepNote").textContent = q36Only ? "The 36 Questions always go all the way." :
+      (deep ? "Personal questions are in the deck." : "Tap to add more personal questions.");
     renderSoundBtn();
     // The button says what it will do: All when anything is missing, Clear when everything is in.
     var everything = isEverything();
@@ -1281,6 +1390,18 @@
     savePrefs(); renderSetup();
   });
 
+  $("q36Feature").addEventListener("click", function () {
+    if (isQ36Only()) {
+      if (preQ36) { selectedDefault = preQ36[0]; selectedOptin = preQ36[1]; } else setSelected(Q36_ID, false);
+      preQ36 = null;
+      playPluck(false, 3);
+    } else {
+      pickOnlyQ36();
+      playHeartbeat();
+    }
+    savePrefs(); renderSetup();
+  });
+
   $("allChip").addEventListener("click", function () {
     var clear = isEverything();
     selectedDefault = clear ? [] : ALL_IDS.slice();
@@ -1296,7 +1417,26 @@
   $("startBtn").addEventListener("click", function () {
     getAudioContext(); playGo();
     if (setupMode === "deck") { backToCards(); return; }
-    session = newSession(setupMode === "free" ? "free" : "game");
+    var mode = setupMode === "free" ? "free" : "game";
+    if (isQ36Only()) {
+      var resume = q36Unfinished();
+      if (resume) {
+        session = resume;
+        if (mode === "game") session.players = setupPlayers.slice();
+        saveSession();
+        enterPlay(false);
+        return;
+      }
+      session = newQ36Session(mode);
+    } else {
+      session = newSession(mode);
+    }
+    saveSession();
+    enterPlay(true);
+  });
+  $("restartQ36Btn").addEventListener("click", function () {
+    getAudioContext(); playGo();
+    session = newQ36Session(setupMode === "free" ? "free" : "game");
     saveSession();
     enterPlay(true);
   });
@@ -1305,10 +1445,18 @@
   // for one from the new deck. It replaces the current turn rather than using up a round.
   function backToCards() {
     var changed = deckKey() !== deckSnapshot;
+    // Another category joined a guided run: the run pauses here (its place is kept in
+    // its own slot) and dealing goes random from the new deck.
+    if (session && session.q36 && !isQ36Only()) {
+      var players = session.players.slice();
+      session = newSession(session.mode);
+      session.players = players;
+      saveSession();
+    }
     show("play");
     updatePlayChrome();
     updateAvailability();
-    if (changed && getBuckets().length) {
+    if (changed && !session.q36 && getBuckets().length) {
       setTimeout(redeal, canAnimate() ? 240 : 0);
     }
   }
@@ -1330,10 +1478,16 @@
     return session.players[(round - 1) % session.players.length];
   }
   function isFinished() {
+    if (session && session.q36) return session.current === Q36_SEQ[Q36_SEQ.length - 1];
     return session && session.mode === "game" && session.length > 0 && session.round >= session.length;
   }
+  // A guided run always has a next card. A normal deal needs a category to draw from.
+  function canDeal() { return !!session && (session.q36 || getBuckets().length > 0); }
 
+  var gazeTimer = null;
+  var GAZE_MS = 4 * 60 * 1000;
   function clearReveal() {
+    if (gazeTimer) { clearInterval(gazeTimer); gazeTimer = null; }
     if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
     var front = currentCard && currentCard.querySelector(".card-front");
     if (front) front.classList.remove("revealing");
@@ -1369,12 +1523,49 @@
         fill.style.width = "0%";
         revealTimer = setTimeout(clearReveal, 3000);
       });
+    } else if (isQ36Special(t.id)) {
+      var sp = Q36_SPECIAL[t.id];
+      front.innerHTML = head +
+        '<p class="card-text' + (sp.text.length > 70 ? " long" : (sp.text.length < 10 ? " big" : "")) + '">' + escapeHtml(sp.text) + "</p>" +
+        (sp.note ? '<p class="card-note">' + escapeHtml(sp.note) + "</p>" : "") +
+        (sp.gaze ? '<div class="gaze"><button class="reveal-btn" type="button">Start the four minutes</button>' +
+          '<div class="gaze-run"><span class="gaze-time">4:00</span><div class="reveal-timer"><div class="reveal-timer-fill"></div></div></div></div>' : "") +
+        '<div class="card-foot"><span></span><span></span></div>';
+      if (sp.gaze) {
+        front.querySelector(".gaze .reveal-btn").addEventListener("click", function () {
+          clearReveal();
+          getAudioContext(); playTap();
+          var box = front.querySelector(".gaze");
+          var fill = box.querySelector(".reveal-timer-fill"), time = box.querySelector(".gaze-time");
+          var end = Date.now() + GAZE_MS;
+          box.classList.add("running");
+          fill.style.transition = "none";
+          fill.style.width = "100%";
+          void fill.offsetWidth; // restart the drain
+          fill.style.transition = "width " + GAZE_MS / 1000 + "s linear";
+          fill.style.width = "0%";
+          var tick = function () {
+            var left = Math.max(0, end - Date.now()), secs = Math.ceil(left / 1000);
+            time.textContent = Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
+            if (!left) {
+              clearInterval(gazeTimer); gazeTimer = null;
+              time.textContent = "That's four minutes.";
+              playChime();
+            }
+          };
+          tick();
+          gazeTimer = setInterval(tick, 250);
+        });
+      }
     } else {
       var spins = state.spins[t.id] || 0;
       var note = t.categoryId === "controversial" && t.intensity === "h" ? '<p class="card-note">Be kind to each other.</p>' : "";
+      var inRun = !isReplay && session && session.q36 && t.categoryId === Q36_ID;
+      var footLeft = inRun ? q36Label(q36Num(t.id)) : (spins >= 2 && !isReplay ? "Seen " + spins + " times" : "");
+      if (inRun) head = '<div class="card-head"><span>' + escapeHtml(t.categoryName) + "</span></div>";
       front.innerHTML = head +
         '<p class="card-text' + (t.text.length > 70 ? " long" : "") + '">' + escapeHtml(t.text) + "</p>" + note +
-        '<div class="card-foot"><span>' + (spins >= 2 && !isReplay ? "Seen " + spins + " times" : "") + "</span><span>" +
+        '<div class="card-foot"><span>' + footLeft + "</span><span>" +
         (next ? "Next: " + escapeHtml(next) : "") + "</span></div>";
     }
     inner.appendChild(front);
@@ -1598,17 +1789,19 @@
     if (busy || !session) return;
     if (isFinished()) { showEnd(); return; }
     getAudioContext();
-    var t = pickTopic(session.lastCat);
-    if (!t) { updateAvailability(); return; }
-    if (session.current && session.round > 0) {
+    var t = session.q36 ? ALL_TOPICS_BY_ID[Q36_SEQ[Q36_SEQ.indexOf(session.current) + 1]] : pickTopic(session.lastCat);
+    if (!t) { if (session.q36) showEnd(); else updateAvailability(); return; }
+    if (session.current && (session.round > 0 || session.q36)) {
       session.history.push(session.current);
       if (session.history.length > 30) session.history.shift();
     }
-    session.round += 1;
+    session.round = session.q36 ? q36Num(t.id) : session.round + 1;
     session.lastCat = t.categoryId;
     session.current = t.id;
-    state.spins[t.id] = (state.spins[t.id] || 0) + 1;
-    state.seen[t.id] = true;
+    if (!isQ36Special(t.id)) {
+      state.spins[t.id] = (state.spins[t.id] || 0) + 1;
+      state.seen[t.id] = true;
+    }
     saveSession();
     placeCard(t, dir);
   }
@@ -1643,7 +1836,7 @@
       prevId = session.history.pop();
       var undone = session.current;
       if (state.spins[undone] > 0) state.spins[undone] -= 1;
-      session.round = Math.max(1, session.round - 1);
+      session.round = session.q36 ? q36Num(prevId) : Math.max(1, session.round - 1);
       session.current = prevId;
       session.ended = false;
     }
@@ -1674,9 +1867,10 @@
   function updatePlayChrome() {
     if (!session) return;
     var counter = $("counter");
-    if (session.mode === "game" && session.length) counter.textContent = session.round + " / " + session.length;
+    if (session.q36) counter.textContent = session.round ? session.round + " / 36" : "";
+    else if (session.mode === "game" && session.length) counter.textContent = session.round + " / " + session.length;
     else counter.textContent = session.round ? "Card " + session.round : "";
-    var who = playerFor(session.round);
+    var who = currentTopic && isQ36Special(currentTopic.id) ? null : playerFor(session.round);
     var turn = $("turn");
     turn.hidden = !who;
     if (who) {
@@ -1687,20 +1881,21 @@
       }
       turn.style.setProperty("--accent", currentTopic ? colourOf(currentTopic.categoryId) : "var(--lime)");
     }
-    $("exitBtn").setAttribute("aria-label", session.mode === "game" ? "End game" : "Home");
+    $("exitBtn").setAttribute("aria-label", session.mode === "game" && !session.q36 ? "End game" : "Home");
     nextBtn.textContent = !currentTopic ? "Deal" : (isFinished() ? "Finish" : "Next card");
-    nextBtn.disabled = busy || (!isFinished() && getBuckets().length === 0);
+    nextBtn.disabled = busy || (!isFinished() && !canDeal());
     $("backCardBtn").disabled = busy || !canGoBack();
     updateFavButton();
     updateFavCount();
   }
 
   function updateAvailability() {
-    var none = getBuckets().length === 0;
+    var none = getBuckets().length === 0 && !isQ36Only();
+    var playNone = !canDeal();
     $("setupHint").hidden = !none;
     $("startBtn").disabled = none && setupMode !== "deck";
-    $("playHint").hidden = !none || currentScreen !== "play";
-    if (currentScreen === "play") nextBtn.disabled = busy || (none && !isFinished());
+    $("playHint").hidden = !playNone || currentScreen !== "play";
+    if (currentScreen === "play") nextBtn.disabled = busy || (playNone && !isFinished());
   }
 
   nextBtn.addEventListener("click", function () { if (isFinished()) showEnd(); else deal(); });
@@ -1709,7 +1904,8 @@
   $("exitBtn").addEventListener("click", function () {
     if (busy) return;
     playTap();
-    if (session && session.mode === "game") showEnd();
+    // A guided run goes home with its place saved, to pick up later.
+    if (session && session.mode === "game" && !session.q36) showEnd();
     else { renderHome(); show("home"); }
   });
 
@@ -1757,7 +1953,7 @@
       if (!dragging) return;
       dragging = false;
       var v = drag.end();
-      var canGo = !busy && (isFinished() || getBuckets().length > 0);
+      var canGo = !busy && (isFinished() || canDeal());
       var dist = Math.sqrt(dx * dx + dy * dy);
       if ((dist > 90 || (dist > 40 && v.speed > 0.5)) && canGo) {
         if (isFinished()) { card.style.transform = base; showEnd(); return; }
@@ -1775,7 +1971,7 @@
 
   // ---------- FAVOURITES ----------
   function updateFavButton() {
-    favBtn.disabled = !currentTopic;
+    favBtn.disabled = !currentTopic || isQ36Special(currentTopic.id);
     var on = !!currentTopic && state.favourites.indexOf(currentTopic.id) !== -1;
     favBtn.setAttribute("aria-pressed", on ? "true" : "false");
     favBtn.setAttribute("aria-label", on ? "Remove from favourites" : "Save to favourites");
@@ -1787,7 +1983,7 @@
   }
 
   favBtn.addEventListener("click", function () {
-    if (!currentTopic) return;
+    if (!currentTopic || isQ36Special(currentTopic.id)) return;
     var id = currentTopic.id;
     var idx = state.favourites.indexOf(id);
     if (idx !== -1) {
@@ -1866,7 +2062,9 @@
     session.ended = true;
     saveSession();
     var n = session.players.length;
-    $("endStats").textContent = session.round + (session.round === 1 ? " round" : " rounds") + (n ? ". " + n + (n === 1 ? " player." : " players.") : ".");
+    $("endStats").textContent = session.q36 ? "You did all 36." :
+      session.round + (session.round === 1 ? " round" : " rounds") + (n ? ". " + n + (n === 1 ? " player." : " players.") : ".");
+    $("againBtn").textContent = session.q36 ? "Start again" : "Play again";
     var list = $("endList");
     list.innerHTML = "";
     var kept = session.favs.map(function (id) { return ALL_TOPICS_BY_ID[id]; }).filter(Boolean);
@@ -1890,6 +2088,13 @@
     playGo();
     var players = session ? session.players.slice() : [];
     var length = session ? session.length : setupLength;
+    if (session && session.q36) {
+      session = newQ36Session(session.mode);
+      session.players = players;
+      saveSession();
+      enterPlay(true);
+      return;
+    }
     session = newSession("game");
     session.players = players;
     session.length = length;
