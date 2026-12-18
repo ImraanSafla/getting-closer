@@ -602,7 +602,18 @@
       E("Will interest rates ever feel normal again?"), E("A stock you regret not buying"), E("Rent forever, or buy one day?"),
       E("Should everyone invest young?"), E("Is property still the safest investment?"), E("A purchase you regret, and one you never will"),
       E("Are dividends underrated?"), E("Is timing the market ever worth it?"), E("A sector everyone's sleeping on"),
-      E("Are ETFs too good to be true?"), E("Will cash ever go out of fashion?")
+      E("Are ETFs too good to be true?"), E("Will cash ever go out of fashion?"),
+      E("Saver or spender, honestly?"), E("Your first payslip, and what you did with it"), E("A money lesson your family taught you"),
+      E("Your dream purchase if money didn't matter"), E("What does “rich” mean to you?")
+    ]},
+    { id: "story", emoji: "📖", name: "Story time", topics: [
+      E("Your first concert, and who you went with"), E("The best meal you've ever had"), E("A teacher you still think about"),
+      E("The first trip you took without your parents"), E("The most spontaneous thing you've ever done"), E("A song that takes you straight back to being 15"),
+      E("The best advice you've ever been given"), E("A time a stranger was kind to you"), E("The worst haircut you've ever had"),
+      E("A small win from this week"), E("The last time you laughed until you cried"), E("Your most memorable birthday"),
+      E("A time you got completely lost"), E("The best gift you've ever received"), E("A family tradition you'd keep forever"),
+      E("Your favourite place as a kid"), E("Something you were obsessed with at 10"), E("The worst job you've ever had"),
+      E("A time you surprised yourself"), E("The story behind your name")
     ]},
     { id: "whatami", emoji: "💥", name: "What am I?", noIntensity: true, topics: [
       E("Phone"), E("Umbrella"), E("Bridge"), E("Mirror"), E("Balloon"), E("Compass"), E("Candle"), E("Elevator"),
@@ -750,6 +761,7 @@
     millennial: "#ffb8cc",    // millennial pink
     genz: "#7ae8ff",          // screen cyan
     stocks: "#a8e05f",        // money green
+    story: "#ffc4a1",         // campfire peach
     relationships: "#ff5468", // heart red
     controversial: "#d98cff", // charged violet
     hottakes: "#ff9a3d",      // chilli orange
@@ -762,7 +774,7 @@
     general: "#e4e4ec"
   };
   // Three groups on the deck builder. KNOW and CLOSER together are the talk categories.
-  var KNOW_IDS = ["comfort", "work", "travel", "millennial", "genz", "stocks"];
+  var KNOW_IDS = ["story", "comfort", "work", "travel", "millennial", "genz", "stocks"];
   var CLOSER_IDS = ["relationships", "controversial", "confessions", "philosophy"];
   var TALK_IDS = KNOW_IDS.concat(CLOSER_IDS);
   var PLAY_IDS = ["hottakes", "roast", "defend", "eli5", "conspiracy", "whatami", "wyr"];
@@ -1209,7 +1221,7 @@
     }
     var q = q36Unfinished();
     $("continueQ36Btn").hidden = !q;
-    if (q) $("continueQ36Btn").textContent = "Continue the 36 Questions" + (q.round ? " (" + q.round + " of 36)" : "");
+    if (q) $("continueQ36Btn").textContent = "Continue the 36 Questions" + (q.round ? " (" + q.round + "/36)" : "");
   }
 
   // Fan cards fly off before leaving home.
