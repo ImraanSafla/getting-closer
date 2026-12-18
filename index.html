@@ -621,14 +621,8 @@
       T("Draw each other's portrait without looking at the paper. You have one minute.", 60),
       C("Say a word at the same time. Keep going until you both say the same one."),
       C("Describe each other in three words. Both at once."),
-      T("Mirror each other's faces for 30 seconds. No laughing.", 30),
       T("Draw the place you first met, then compare.", 60),
-      E("Draw a house together, one line each, without talking."),
-      E("Close your eyes and describe the other person's face from memory."),
-      C("Say your favourite thing about the other person. Both at once."),
-      E("Count to 20 together, one number at a time, in no set order. If you speak at once, start again."),
       C("Guess what the other person would order at a restaurant. Both at once."),
-      T("Draw each other as an animal. You have one minute.", 60),
       C("Point at the thing in the room that's most like the other person.")
     ]}
   ];
@@ -1534,8 +1528,8 @@
       gazeTimer = setInterval(tick, 250);
     });
   }
-  function countHtml() {
-    return '<div class="gaze"><button class="reveal-btn" type="button">Count down</button>' +
+  function countHtml(label) {
+    return '<div class="gaze"><button class="reveal-btn" type="button">' + label + "</button>" +
       '<div class="gaze-run"><span class="count-num">3</span></div></div>';
   }
   function wireCount(front) {
@@ -1605,11 +1599,12 @@
       if (inRun) head = '<div class="card-head"><span>' + escapeHtml(t.categoryName) + "</span></div>";
       front.innerHTML = head +
         '<p class="card-text' + (t.text.length > 70 ? " long" : "") + '">' + escapeHtml(t.text) + "</p>" + note +
-        (t.timer ? timerHtml(t.timer, "Start the timer") : (t.count ? countHtml() : "")) +
+        (t.timer ? timerHtml(t.timer, "Start the timer") :
+          (t.count ? countHtml("Count down") : (t.categoryId === "wyr" ? countHtml("Answer on three") : ""))) +
         '<div class="card-foot"><span>' + footLeft + "</span><span>" +
         (next ? "Next: " + escapeHtml(next) : "") + "</span></div>";
       if (t.timer) wireTimer(front, t.timer, "Time's up.");
-      else if (t.count) wireCount(front);
+      else if (t.count || t.categoryId === "wyr") wireCount(front);
     }
     inner.appendChild(front);
     inner.appendChild(back);
