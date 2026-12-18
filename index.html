@@ -782,7 +782,7 @@
   var KNOW_IDS = ["story", "comfort", "work", "travel", "millennial", "genz", "stocks"];
   var CLOSER_IDS = ["relationships", "controversial", "confessions", "philosophy"];
   var TALK_IDS = KNOW_IDS.concat(CLOSER_IDS);
-  var PLAY_IDS = ["face", "hottakes", "roast", "defend", "eli5", "conspiracy", "whatami", "wyr"];
+  var PLAY_IDS = ["hottakes", "roast", "defend", "eli5", "conspiracy", "whatami", "face", "wyr"];
   // Heavier categories are never in the random starting three. Someone has to pick them.
   var HEAVY_IDS = ["relationships", "controversial"];
   var BRAND_PATH = document.querySelector(".brand path").getAttribute("d");
@@ -866,7 +866,7 @@
     return {
       mode: mode, players: mode === "game" ? setupPlayers.slice() : [],
       length: mode === "game" ? setupLength : 0,
-      round: 0, favs: [], lastCat: null, current: null, ended: false, history: []
+      round: 0, favs: [], lastCat: null, current: null, ended: false, history: [], dealt: []
     };
   }
   // A guided 36 Questions run is the same shape with q36: true. It is saved in its own
@@ -881,6 +881,7 @@
     if (!Array.isArray(s.favs)) s.favs = [];
     s.round = s.round || 0;
     if (!Array.isArray(s.history)) s.history = [];
+    if (!Array.isArray(s.dealt)) s.dealt = [];
   }
   var session = (state.session && typeof state.session === "object" && state.session.mode) ? state.session : null;
   if (session) fixSession(session);
@@ -997,13 +998,26 @@
     return pool.filter(function (t) { return state.favourites.indexOf(t.id) === -1; });
   }
 
-  // Unseen topics only. Once a category is used up its seen marks reset and it cycles.
+  // A deck never repeats a card. Each session keeps the cards it has dealt, and once
+  // every card in the deck is out, the deck is used up: you add topics to keep going.
+  function remainingFor(catId) {
+    var dealt = session && session.dealt ? session.dealt : [];
+    return poolForCategory(catId).filter(function (t) { return dealt.indexOf(t.id) === -1; });
+  }
+  // Of the cards left, ones you've never seen in any game come first. Once a category
+  // has no unseen cards left, its seen marks reset for next time.
   function drawPoolForCategory(catId) {
-    var pool = poolForCategory(catId);
+    var pool = remainingFor(catId);
     var unseen = pool.filter(function (t) { return !state.seen[t.id]; });
     if (unseen.length) return unseen;
-    pool.forEach(function (t) { delete state.seen[t.id]; });
+    poolForCategory(catId).forEach(function (t) { delete state.seen[t.id]; });
     return pool;
+  }
+  function liveBuckets() {
+    return getBuckets().filter(function (id) { return remainingFor(id).length > 0; });
+  }
+  function deckUsedUp() {
+    return !!session && !session.q36 && getBuckets().length > 0 && liveBuckets().length === 0;
   }
 
   function getBuckets() {
@@ -1012,15 +1026,15 @@
     return buckets.filter(function (id) { return poolForCategory(id).length > 0; });
   }
 
-  // Categories are weighted by how many topics they hold at this intensity, and the
-  // category dealt last time is skipped unless it is the only one left.
+  // Categories are weighted by how many cards they have left, and the category dealt
+  // last time is skipped unless it is the only one left.
   function pickTopic(lastCat) {
-    var buckets = getBuckets();
+    var buckets = liveBuckets();
     if (!buckets.length) return null;
     if (buckets.length > 1 && lastCat) {
       buckets = buckets.filter(function (id) { return id !== lastCat; });
     }
-    var weights = buckets.map(function (id) { return poolForCategory(id).length; });
+    var weights = buckets.map(function (id) { return remainingFor(id).length; });
     var total = weights.reduce(function (a, b) { return a + b; }, 0);
     var r = Math.random() * total;
     var catId = buckets[buckets.length - 1];
@@ -1457,7 +1471,7 @@
     show("play");
     updatePlayChrome();
     updateAvailability();
-    if (changed && !session.q36 && getBuckets().length) {
+    if (changed && !session.q36 && liveBuckets().length) {
       setTimeout(redeal, canAnimate() ? 240 : 0);
     }
   }
@@ -1483,7 +1497,7 @@
     return session && session.mode === "game" && session.length > 0 && session.round >= session.length;
   }
   // A guided run always has a next card. A normal deal needs a category to draw from.
-  function canDeal() { return !!session && (session.q36 || getBuckets().length > 0); }
+  function canDeal() { return !!session && (session.q36 || liveBuckets().length > 0); }
 
   var gazeTimer = null;
   var GAZE_MS = 4 * 60 * 1000;
@@ -1840,6 +1854,7 @@
       state.spins[t.id] = (state.spins[t.id] || 0) + 1;
       state.seen[t.id] = true;
     }
+    if (!session.q36) session.dealt.push(t.id);
     saveSession();
     placeCard(t, dir);
   }
@@ -1853,6 +1868,7 @@
     session.current = t.id;
     state.spins[t.id] = (state.spins[t.id] || 0) + 1;
     state.seen[t.id] = true;
+    session.dealt.push(t.id);
     saveSession();
     placeCard(t);
   }
@@ -1874,6 +1890,7 @@
       prevId = session.history.pop();
       var undone = session.current;
       if (state.spins[undone] > 0) state.spins[undone] -= 1;
+      session.dealt = session.dealt.filter(function (id) { return id !== undone; });
       session.round = session.q36 ? q36Num(prevId) : Math.max(1, session.round - 1);
       session.current = prevId;
       session.ended = false;
@@ -1920,23 +1937,31 @@
       turn.style.setProperty("--accent", currentTopic ? colourOf(currentTopic.categoryId) : "var(--lime)");
     }
     $("exitBtn").setAttribute("aria-label", session.mode === "game" && !session.q36 ? "End game" : "Home");
-    nextBtn.textContent = !currentTopic ? "Deal" : (isFinished() ? "Finish" : "Next card");
-    nextBtn.disabled = busy || (!isFinished() && !canDeal());
+    var usedUp = deckUsedUp() && !isFinished();
+    nextBtn.textContent = !currentTopic ? "Deal" : (isFinished() ? "Finish" : (usedUp ? "Add more topics" : "Next card"));
+    nextBtn.disabled = busy || (!isFinished() && !canDeal() && !usedUp);
     $("backCardBtn").disabled = busy || !canGoBack();
     updateFavButton();
     updateFavCount();
+    updateAvailability();
   }
 
   function updateAvailability() {
     var none = getBuckets().length === 0 && !isQ36Only();
     var playNone = !canDeal();
+    var usedUp = deckUsedUp();
     $("setupHint").hidden = !none;
     $("startBtn").disabled = none && setupMode !== "deck";
+    $("playHint").textContent = usedUp ? "That's every card in this deck. Add more topics to keep going." : "Pick a category or two to deal from.";
     $("playHint").hidden = !playNone || currentScreen !== "play";
-    if (currentScreen === "play") nextBtn.disabled = busy || (playNone && !isFinished());
+    if (currentScreen === "play") nextBtn.disabled = busy || (playNone && !isFinished() && !usedUp);
   }
 
-  nextBtn.addEventListener("click", function () { if (isFinished()) showEnd(); else deal(); });
+  nextBtn.addEventListener("click", function () {
+    if (isFinished()) showEnd();
+    else if (deckUsedUp()) { playTap(); openSetup("deck"); }
+    else deal();
+  });
   $("backCardBtn").addEventListener("click", previousCard);
   $("deckBtn").addEventListener("click", function () { playTap(); openSetup("deck"); });
   $("exitBtn").addEventListener("click", function () {
