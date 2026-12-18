@@ -155,6 +155,7 @@
   .chip.all::before { display: none; }
   .group-label { margin-top: 8px; }
   .chip.deep:disabled { opacity: .45; }
+  .chip.deep:disabled[aria-pressed="true"] { opacity: 1; cursor: default; }
   /* While Go deeper is on, topics with deep cards get a thin pink ring, picked or not. */
   .chip.deepens { box-shadow: 0 0 0 1.5px var(--rose), 0 0 14px -3px rgba(255,143,191,.55); }
   .restart-btn { display: block; margin: 6px auto -6px; }
@@ -1333,11 +1334,13 @@
       (setupMode === "game" ? "Start game" : "Deal the cards"));
     $("restartQ36Btn").hidden = !resume;
     // Go deeper: off deals light cards only, on adds the personal ones.
-    var deep = currentIntensity === "mix";
+    // The 36 Questions on its own needs all three sets, so Go deeper shows as on and
+    // locked. Your own setting is untouched and comes back when you add another topic.
+    var deep = currentIntensity === "mix" || q36Only;
     $("deepChip").disabled = q36Only;
     $("deepChip").setAttribute("aria-pressed", deep ? "true" : "false");
     $("deepChip").textContent = deep ? "Going deeper" : "Go deeper";
-    $("deepNote").textContent = q36Only ? "The 36 Questions always go all the way." :
+    $("deepNote").textContent = q36Only ? "On by itself. The 36 Questions always go all the way." :
       (deep ? "Personal questions are in. Topics with a pink outline have them." : "Tap to add more personal questions.");
     renderSoundBtn();
     // The button says what it will do: All when anything is missing, Clear when everything is in.
@@ -1357,7 +1360,7 @@
           if (!on && HEAVY_IDS.indexOf(id) !== -1) playHeartbeat(); else playPluck(!on, note);
           savePrefs(); renderSetup();
         });
-        if (deep && !q36Only && DEEP_IDS.indexOf(id) !== -1) c.classList.add("deepens");
+        if (deep && DEEP_IDS.indexOf(id) !== -1) c.classList.add("deepens");
         box.appendChild(c);
       });
     });
