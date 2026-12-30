@@ -675,7 +675,8 @@
       H("Emotional cheating is worse than physical cheating."), H("Marriage is an outdated institution."),
       H("Whether to have kids is non-negotiable: you're either in or out from day one."), H("A partner's politics can be a dealbreaker on their own."),
       H("You should tell your partner about every serious ex."), H("Taking someone's surname should be a real conversation, not an assumption."),
-      H("Being financially \"compatible\" matters more than being romantically compatible."), H("Splitting finances 50/50 is the only fair way.")
+      H("Being financially \"compatible\" matters more than being romantically compatible."), H("Splitting finances 50/50 is the only fair way."),
+      E("Stay for the cinema credits, or leave as soon as they roll?")
     ]},
     { id: "wyr", emoji: "🔀", name: "Would you rather", topics: [
       E("Would you rather always be 10 minutes late or 20 minutes early?"), E("Would you rather have the ability to fly or be invisible?"),
@@ -689,6 +690,62 @@
       H("Would you rather know how you die or when you die?"), H("Would you rather be brutally honest all the time or a comforting liar when it counts?"),
       H("Would you rather relive your best memory forever or make a new one you'll never forget?"), H("Would you rather lose all your old photos or all your new ones from this year?"),
       E("Would you rather only use a 12-hour clock or a 24-hour clock?"), E("Would you rather give up ice cream or frozen yoghurt forever?")
+    ]},
+    { id: "lovelang", emoji: "💌", name: "Love languages", topics: [
+      E("Words, time, gifts, help or touch: which one is yours?"),
+      E("Guess the other person's love language, then see if you're right"),
+      E("The best compliment you could get from me"),
+      E("A small thing I do that makes you feel loved"),
+      E("A perfect evening together, with no money spent"),
+      E("A tiny gift that would mean a lot"),
+      E("Which chore, done for you, feels most like love?"),
+      E("Long hug, or a hand on the back?"),
+      E("How did your family show love when you were growing up?"),
+      H("When did you last feel really loved by me?"),
+      H("How do you show love that I might be missing?"),
+      H("What makes you feel unloved, even when I don't mean it?"),
+      H("What do you find hard to ask me for?"),
+      H("When you're upset, do you want comfort, space or solutions?"),
+      H("Has the way you want to be loved changed over time?"),
+      H("One thing I could do this week to make you feel closer to me")
+    ]},
+    { id: "babyone", emoji: "🍼", name: "Before a baby", topics: [
+      E("Which of your habits do you hope a baby inherits?"),
+      E("Which of your habits do you hope skips a generation?"),
+      E("A baby name you love, and one you'd veto"),
+      E("Who does the 3am wake-up?"),
+      E("Which of us would be the strict one?"),
+      E("Something your parents did that you'd copy"),
+      E("Find out if it's a boy or a girl, or wait for the surprise?"),
+      E("Gender reveal parties: sweet, or too much?"),
+      E("Would you raise a boy and a girl any differently?"),
+      E("Baby photos online, or kept private?"),
+      H("Do you want a baby, or do you feel you should want one?"),
+      H("What scares you most about becoming a parent?"),
+      H("What would you want to do together before a baby arrives?"),
+      H("How would we split work, money and childcare?"),
+      H("Something about your childhood you wouldn't want to repeat"),
+      H("Would you secretly hope for a boy or a girl? Why?"),
+      H("If we had a surprise pregnancy tomorrow, what would your first feeling be?"),
+      H("What would you need from me if a baby came before we felt ready?"),
+      H("If having a baby turned out to be hard, how far would we go?"),
+      H("How do we stay a couple, and not only parents?")
+    ]},
+    { id: "babytwo", emoji: "🧸", name: "Before baby two", topics: [
+      E("What would you do exactly the same this time?"),
+      E("What did we buy last time that we never needed?"),
+      E("The best age gap between siblings"),
+      E("How would our first react to the news?"),
+      E("Same again, or hoping for a boy or a girl this time?"),
+      E("What are you secretly looking forward to doing again?"),
+      E("Your own place in the family: eldest, middle, youngest or only?"),
+      H("Do you want a second for us, or for our first?"),
+      H("What was the hardest part last time, and did I know?"),
+      H("What did you need from me last time that you didn't get?"),
+      H("Could we be happy stopping at one?"),
+      H("What would a second baby cost us in money, sleep and time?"),
+      H("Do you worry about loving a second as much as the first?"),
+      H("If number two was a surprise, how would you feel?")
     ]}
   ];
 
@@ -784,15 +841,20 @@
     whatami: "#ffffff",       // blank card
     wyr: "#9fa8ff",           // periwinkle
     face: "#38d6d0",          // mirror teal
+    lovelang: "#ff9ee5",      // orchid
+    babyone: "#fff0b8",       // buttermilk
+    babytwo: "#c8dcff",       // powder blue
     general: "#e4e4ec"
   };
   // Three groups on the deck builder. KNOW and CLOSER together are the talk categories.
   var KNOW_IDS = ["story", "comfort", "work", "travel", "millennial", "genz", "stocks"];
-  var CLOSER_IDS = ["relationships", "controversial", "confessions", "philosophy"];
+  var CLOSER_IDS = ["relationships", "controversial", "lovelang", "confessions", "philosophy", "babyone", "babytwo"];
   var TALK_IDS = KNOW_IDS.concat(CLOSER_IDS);
   var PLAY_IDS = ["hottakes", "roast", "defend", "eli5", "conspiracy", "whatami", "face", "wyr"];
   // Heavier categories are never in the random starting three. Someone has to pick them.
-  var HEAVY_IDS = ["relationships", "controversial"];
+  var HEAVY_IDS = ["relationships", "controversial", "babyone", "babytwo"];
+  // The All button leaves these out, so they only turn up when someone picks them.
+  var NOT_IN_ALL_IDS = ["babyone", "babytwo"];
   var BRAND_PATH = document.querySelector(".brand path").getAttribute("d");
   var BACK_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="' + BRAND_PATH + '"/></svg>';
   function colourOf(catId) { return CAT_COLOURS[catId] || "#e4e4ec"; }
@@ -935,7 +997,7 @@
   function isAllActive() {
     return ALL_IDS.every(function (id) { return selectedDefault.indexOf(id) !== -1; });
   }
-  function isEverything() { return isAllActive() && OPTIN_IDS.every(function (id) { return selectedOptin.indexOf(id) !== -1; }); }
+  function isEverything() { return isAllActive() && OPTIN_IDS.every(function (id) { return selectedOptin.indexOf(id) !== -1 || NOT_IN_ALL_IDS.indexOf(id) !== -1; }); }
 
   // ---------- SOUND ----------
   function tone(type, freq, endFreq, dur, vol, when) {
@@ -1451,7 +1513,7 @@
   $("allChip").addEventListener("click", function () {
     var clear = isEverything();
     selectedDefault = clear ? [] : ALL_IDS.slice();
-    selectedOptin = clear ? [] : OPTIN_IDS.slice();
+    selectedOptin = clear ? [] : OPTIN_IDS.filter(function (id) { return NOT_IN_ALL_IDS.indexOf(id) === -1 || isSelected(id); });
     playSweep(!clear);
     savePrefs(); renderSetup();
   });
