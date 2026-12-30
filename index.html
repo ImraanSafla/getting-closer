@@ -118,6 +118,7 @@
   .home-actions { display: flex; flex-direction: column; gap: 12px; }
   .support { margin: 22px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
   .support a { color: var(--lime); font-weight: 500; }
+  .version { display: block; margin-top: 8px; font-size: 12px; }
 
   /* ================= SETUP ================= */
   .setup-title { margin: 0; flex: 1; min-width: 0; font-size: clamp(20px, 5.9vw, 26px); line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
@@ -357,7 +358,7 @@
       <button class="btn btn-outline" id="continueQ36Btn" type="button" hidden>Continue the 36 Questions</button>
       <button class="btn btn-secondary" id="setupBtn" type="button">Set up a game</button>
     </div>
-    <p class="support">Enjoying Getting Closer? <a href="https://ko-fi.com/imraan97" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p>
+    <p class="support">Enjoying Getting Closer? <a href="https://ko-fi.com/imraan97" target="_blank" rel="noopener noreferrer">Buy me a coffee</a><span class="version" id="version">v2.1</span></p>
   </section>
 
   <!-- ================= SETUP ================= -->
@@ -709,7 +710,7 @@
       H("Has the way you want to be loved changed over time?"),
       H("One thing I could do this week to make you feel closer to me")
     ]},
-    { id: "babyone", emoji: "🍼", name: "Before a baby", topics: [
+    { id: "babyone", emoji: "🍼", name: "Before baby", topics: [
       E("Which of your habits do you hope a baby inherits?"),
       E("Which of your habits do you hope skips a generation?"),
       E("A baby name you love, and one you'd veto"),
@@ -731,7 +732,7 @@
       H("If having a baby turned out to be hard, how far would we go?"),
       H("How do we stay a couple, and not only parents?")
     ]},
-    { id: "babytwo", emoji: "🧸", name: "Before baby two", topics: [
+    { id: "babytwo", emoji: "🧸", name: "Before baby 2", topics: [
       E("What would you do exactly the same this time?"),
       E("What did we buy last time that we never needed?"),
       E("The best age gap between siblings"),
